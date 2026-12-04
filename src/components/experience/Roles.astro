@@ -1,0 +1,58 @@
+---
+// Fundations
+import Text from "@/components/fundations/elements/Text.astro";
+import Wrapper from "@/components/fundations/containers/Wrapper.astro";
+import { roles } from "@/data/site";
+---
+
+<section>
+  <Wrapper variant="standard" class="pb-24 md:pb-40">
+    <div class="border-b border-border">
+      {
+        roles.map((item) => (
+          <article class="grid grid-cols-4 gap-x-4 gap-y-6 border-t border-border py-10 md:grid-cols-12 md:py-14">
+            <div class="col-span-4 md:col-span-3">
+              <Text tag="p" variant="textSM" class="text-muted-foreground">
+                {item.years}
+              </Text>
+              <Text tag="p" variant="textSM" class="text-muted-foreground">
+                {item.type}
+              </Text>
+            </div>
+            <div class="col-span-4 md:col-span-9">
+              <Text tag="h2" variant="displayMD" class="text-pretty">
+                {item.org}
+              </Text>
+              <Text tag="p" variant="textLG" class="mt-2">
+                {item.role}
+              </Text>
+              <Text tag="p" variant="textBase" class="mt-6 max-w-2xl text-muted-foreground">
+                {item.summary}
+              </Text>
+              <ul class="mt-6 flex max-w-2xl flex-col gap-4">
+                {item.bullets.map((bullet) => (
+                  <li>
+                    <Text tag="p" variant="textBase" class="text-muted-foreground">
+                      {bullet.label && (
+                        <strong class="font-medium text-foreground">
+                          {bullet.label}.{" "}
+                        </strong>
+                      )}
+                      {bullet.text}
+                    </Text>
+                  </li>
+                ))}
+              </ul>
+              <dl class="mt-8 text-sm">
+                <dt class="mb-1 text-xs text-muted-foreground">Highlights</dt>
+                {item.highlights.map((highlight) => (
+                  <dd>{highlight}</dd>
+                ))}
+              </dl>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </Wrapper>
+</section>

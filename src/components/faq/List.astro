@@ -1,0 +1,42 @@
+---
+// Fundations
+import Text from "@/components/fundations/elements/Text.astro";
+import Wrapper from "@/components/fundations/containers/Wrapper.astro";
+import questions from "@/data/faq.json";
+---
+
+<section>
+  <Wrapper
+    variant="standard"
+    class="grid grid-cols-4 gap-x-4 gap-y-4 pb-24 md:grid-cols-12 md:pb-40"
+  >
+    <Text
+      tag="h2"
+      variant="textSM"
+      class="col-span-4 text-muted-foreground md:col-span-3 md:pt-5"
+    >
+      (Questions)
+    </Text>
+    <div class="col-span-4 border-b border-border md:col-span-9">
+      {
+        questions.map((item) => (
+          <details class="group border-t border-border">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-6 py-5 [&::-webkit-details-marker]:hidden">
+              <Text tag="h3" variant="displaySM">
+                {item.question}
+              </Text>
+              <span
+                aria-hidden="true"
+                class="relative size-4 shrink-0 before:absolute before:inset-x-0 before:top-1/2 before:h-px before:bg-foreground after:absolute after:inset-y-0 after:left-1/2 after:w-px after:bg-foreground after:transition-transform after:duration-300 group-open:after:scale-y-0"
+              >
+              </span>
+            </summary>
+            <Text tag="p" variant="textBase" class="max-w-2xl pb-6 text-muted-foreground">
+              {item.answer}
+            </Text>
+          </details>
+        ))
+      }
+    </div>
+  </Wrapper>
+</section>

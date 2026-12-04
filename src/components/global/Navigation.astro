@@ -1,0 +1,195 @@
+---
+// Fundations
+import Logo from "@/components/assets/Logo.astro";
+import Text from "@/components/fundations/elements/Text.astro";
+import ArrowLink from "@/components/fundations/elements/ArrowLink.astro";
+import Wrapper from "@/components/fundations/containers/Wrapper.astro";
+import { site } from "@/data/site";
+
+const links = [
+  { label: "Work", href: "/work" },
+  { label: "Experience", href: "/experience" },
+  { label: "About", href: "/about" },
+  { label: "FAQ", href: "/faq" },
+];
+const path = Astro.url.pathname;
+const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
+---
+
+<!-- White items blended with difference: ink on white, light over photos. -->
+<header class="sticky top-0 z-40 text-white mix-blend-difference">
+  <Wrapper variant="standard">
+    <nav
+      aria-label="Main"
+      class="grid h-16 grid-cols-2 items-center md:grid-cols-12"
+    >
+      <a
+        href="/"
+        aria-label="Victor Ramayrat, home"
+        class="text-sm md:col-span-3"
+      >
+        <Logo />
+      </a>
+      <ul class="hidden items-center gap-5 md:col-span-6 md:flex">
+        {
+          links.map((link) => (
+            <li>
+              <Text
+                tag="a"
+                href={link.href}
+                variant="textSM"
+                aria-current={isActive(link.href) ? "page" : undefined}
+                class="opacity-60 transition-opacity hover:opacity-100 aria-[current=page]:opacity-100"
+              >
+                {link.label}
+              </Text>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="flex items-center justify-end gap-5 md:col-span-3">
+        <Text
+          tag="a"
+          href={`mailto:${site.email}`}
+          variant="textSM"
+          class="hidden opacity-60 transition-opacity hover:opacity-100 lg:block"
+        >
+          {site.email}
+        </Text>
+        <ArrowLink
+          href="/contact"
+          aria-current={isActive("/contact") ? "page" : undefined}
+          class="max-md:hidden"
+        >
+          Contact
+        </ArrowLink>
+        <button
+          type="button"
+          class="group grid text-sm font-medium md:hidden"
+          aria-label="Menu"
+          aria-controls="menu"
+          aria-expanded="false"
+          data-menu-toggle
+        >
+          <span
+            aria-hidden="true"
+            class="col-start-1 row-start-1 transition duration-300 group-aria-expanded:-translate-y-1 group-aria-expanded:opacity-0"
+          >
+            Menu
+          </span>
+          <span
+            aria-hidden="true"
+            class="col-start-1 row-start-1 translate-y-1 opacity-0 transition duration-300 group-aria-expanded:translate-y-0 group-aria-expanded:opacity-100"
+          >
+            Close
+          </span>
+        </button>
+      </div>
+    </nav>
+  </Wrapper>
+</header>
+<div
+  id="menu"
+  hidden
+  data-lenis-prevent
+  class="fixed inset-0 z-30 flex flex-col overflow-y-auto bg-background pt-16 md:hidden"
+>
+    <Wrapper variant="standard" class="flex grow flex-col justify-between py-10">
+      <ul class="flex flex-col">
+        {
+          [...links, { label: "Contact", href: "/contact" }].map((link, index) => (
+            <li class="overflow-hidden">
+              <a
+                href={link.href}
+                aria-current={isActive(link.href) ? "page" : undefined}
+                class="group flex items-baseline gap-4 py-1.5"
+                data-menu-item
+              >
+                <span class="w-5 text-xs text-muted-foreground tabular-nums">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <Text tag="span" variant="displayMD">
+                  {link.label}
+                </Text>
+                <span
+                  aria-hidden="true"
+                  class="hidden size-1.5 self-center rounded-full bg-accent group-aria-[current=page]:block"
+                >
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="overflow-hidden">
+        <Text
+          tag="a"
+          href={`mailto:${site.email}`}
+          variant="textSM"
+          class="block text-muted-foreground"
+          data-menu-item
+        >
+          {site.email}
+        </Text>
+      </div>
+    </Wrapper>
+</div>
+
+<script>
+  import { gsap } from "gsap";
+
+  const toggle = document.querySelector<HTMLButtonElement>("[data-menu-toggle]");
+  const menu = document.getElementById("menu");
+  if (toggle && menu) {
+    const items = menu.querySelectorAll<HTMLElement>("[data-menu-item]");
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    // The panel wipes down from the top and the links rise out of their
+    // masks; closing runs the same in reverse, quicker.
+    const setOpen = (open: boolean) => {
+      toggle.setAttribute("aria-expanded", String(open));
+      document.documentElement.style.overflow = open ? "hidden" : "";
+      gsap.killTweensOf([menu, ...items]);
+
+      if (reduced.matches) {
+        menu.hidden = !open;
+        return;
+      }
+      if (open) {
+        menu.hidden = false;
+        gsap.fromTo(
+          menu,
+          { clipPath: "inset(0% 0% 100% 0%)" },
+          { clipPath: "inset(0% 0% 0% 0%)", duration: 0.7, ease: "expo.out" },
+        );
+        gsap.fromTo(
+          items,
+          { yPercent: 110 },
+          { yPercent: 0, duration: 0.8, ease: "expo.out", stagger: 0.045, delay: 0.12 },
+        );
+        return;
+      }
+      gsap.to(items, { yPercent: 110, duration: 0.3, ease: "power2.in", stagger: 0.015 });
+      gsap.to(menu, {
+        clipPath: "inset(0% 0% 100% 0%)",
+        duration: 0.45,
+        ease: "expo.inOut",
+        delay: 0.1,
+        onComplete: () => {
+          menu.hidden = true;
+          gsap.set([menu, ...items], { clearProps: "all" });
+        },
+      });
+    };
+    toggle.addEventListener("click", () =>
+      setOpen(toggle.getAttribute("aria-expanded") !== "true"),
+    );
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !menu.hidden) {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+    window.matchMedia("(min-width: 48rem)").addEventListener("change", () => setOpen(false));
+  }
+</script>

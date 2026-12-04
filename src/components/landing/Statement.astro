@@ -1,0 +1,30 @@
+---
+// Fundations
+import Text from "@/components/fundations/elements/Text.astro";
+import ArrowLink from "@/components/fundations/elements/ArrowLink.astro";
+import Wrapper from "@/components/fundations/containers/Wrapper.astro";
+---
+
+<section>
+  <Wrapper
+    variant="standard"
+    class="grid grid-cols-4 gap-x-4 gap-y-6 py-24 md:grid-cols-12 md:py-40"
+  >
+    <Text
+      tag="p"
+      variant="textSM"
+      class="col-span-4 text-muted-foreground md:col-span-3"
+    >
+      (About)
+    </Text>
+    <div class="col-span-4 md:col-span-9">
+      <Text tag="p" variant="displayLG" class="max-w-5xl" data-fill>
+        Building the B2B digital experiences for the next decade. I am the
+        lead technical person on a go-to-market team. I make sure each page,
+        form, and event sends correct data to the correct system, so the site
+        and the marketing stack work as one.
+      </Text>
+      <ArrowLink href="/about" class="mt-10">More about me</ArrowLink>
+    </div>
+  </Wrapper>
+</section>

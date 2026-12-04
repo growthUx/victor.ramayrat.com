@@ -1,0 +1,39 @@
+---
+// Fundations
+import Text from "@/components/fundations/elements/Text.astro";
+import ArrowLink from "@/components/fundations/elements/ArrowLink.astro";
+import Button from "@/components/fundations/elements/Button.astro";
+import Wrapper from "@/components/fundations/containers/Wrapper.astro";
+import { site } from "@/data/site";
+---
+
+<section>
+  <Wrapper
+    variant="standard"
+    class="grid grid-cols-4 gap-x-4 gap-y-6 pb-24 md:grid-cols-12 md:pb-32"
+  >
+    <Text
+      tag="p"
+      variant="textSM"
+      class="col-span-4 text-muted-foreground md:col-span-3"
+    >
+      (Next step)
+    </Text>
+    <div class="col-span-4 md:col-span-9">
+      <Text tag="h2" variant="display2XL" class="max-w-4xl text-pretty lg:text-balance" data-split>
+        Hiring a marketing engineer? Let&rsquo;s talk.
+      </Text>
+      <Text tag="p" variant="textLG" class="mt-6 max-w-lg text-muted-foreground">
+        Send a role, a job description, or a problem. I read every message. I
+        give an honest read on fit, including when it is not a fit.
+      </Text>
+      <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+        <Button isLink={true} href="/contact" size="base">Send a message</Button>
+        <Button isLink={true} href={`mailto:${site.email}`} variant="surface" size="base">
+          {site.email}
+        </Button>
+        <ArrowLink href={site.cv}>Download my CV</ArrowLink>
+      </div>
+    </div>
+  </Wrapper>
+</section>

@@ -1,0 +1,60 @@
+---
+// Fundations
+import type { CollectionEntry } from "astro:content";
+import Text from "@/components/fundations/elements/Text.astro";
+import ArrowLink from "@/components/fundations/elements/ArrowLink.astro";
+import Wrapper from "@/components/fundations/containers/Wrapper.astro";
+
+interface Props {
+  project: CollectionEntry<"work">;
+}
+
+const { data } = Astro.props.project;
+
+const meta = [
+  { label: "Type", value: data.kind === "client" ? "Client work" : "My platform" },
+  { label: "Role", value: data.role },
+  ...(data.period ? [{ label: "Period", value: data.period }] : []),
+  { label: "Stack", value: data.stack.join(", ") },
+];
+---
+
+<section>
+  <Wrapper
+    variant="standard"
+    class="grid grid-cols-4 gap-x-4 gap-y-6 pt-16 pb-16 md:grid-cols-12 md:pt-28 md:pb-24"
+  >
+    <Text
+      tag="p"
+      variant="textSM"
+      class="col-span-4 text-muted-foreground md:col-span-3"
+    >
+      ({data.discipline})
+    </Text>
+    <div class="col-span-4 md:col-span-9">
+      <Text tag="h1" variant="display2XL" class="max-w-5xl text-pretty lg:text-balance" data-split>
+        {data.title}
+      </Text>
+      <Text tag="p" variant="textLG" class="mt-6 max-w-lg text-muted-foreground">
+        {data.summary}
+      </Text>
+      <dl class="mt-12 grid grid-cols-2 gap-x-4 gap-y-6 text-sm md:grid-cols-4">
+        {
+          meta.map((item) => (
+            <div>
+              <dt class="mb-1 text-xs text-muted-foreground">{item.label}</dt>
+              <dd>{item.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+      {
+        data.url && (
+          <ArrowLink href={data.url} target="_blank" rel="noopener" class="mt-10">
+            Visit {data.urlLabel ?? data.url}
+          </ArrowLink>
+        )
+      }
+    </div>
+  </Wrapper>
+</section>

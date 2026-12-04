@@ -1,0 +1,54 @@
+---
+// Fundations
+import Text from "@/components/fundations/elements/Text.astro";
+import ArrowLink from "@/components/fundations/elements/ArrowLink.astro";
+import Wrapper from "@/components/fundations/containers/Wrapper.astro";
+import { endorsements, site } from "@/data/site";
+---
+
+<section>
+  <Wrapper variant="standard" class="pb-24 md:pb-40">
+    <div class="grid grid-cols-4 gap-x-4 gap-y-6 md:grid-cols-12">
+      <Text
+        tag="p"
+        variant="textSM"
+        class="col-span-4 text-muted-foreground md:col-span-3"
+      >
+        (What leaders say)
+      </Text>
+      <Text tag="h2" variant="display2XL" class="col-span-4 max-w-5xl text-pretty md:col-span-9 lg:text-balance" data-split>
+        Endorsed by the people I have shipped for
+      </Text>
+    </div>
+    <ul class="mt-16 border-b border-border md:mt-24">
+      {
+        endorsements.map((item) => (
+          <li class="border-t border-border py-8">
+            <figure class="grid grid-cols-4 gap-x-4 gap-y-4 md:grid-cols-12">
+              <figcaption class="col-span-4 md:col-span-3">
+                <Text tag="p" variant="textSM" class="font-medium">{item.name}</Text>
+                <Text tag="p" variant="textSM" class="text-muted-foreground">
+                  {item.title}
+                </Text>
+              </figcaption>
+              <blockquote class="col-span-4 md:col-span-9">
+                <Text tag="p" variant="displaySM" class="max-w-4xl text-pretty">
+                  &ldquo;{item.quote}&rdquo;
+                </Text>
+              </blockquote>
+            </figure>
+          </li>
+        ))
+      }
+    </ul>
+    <div class="mt-8 flex flex-wrap items-baseline justify-between gap-4">
+      <Text tag="p" variant="textSM" class="max-w-md text-muted-foreground">
+        References are available on request. Leaders from PwC, Tradeshift, and
+        Redkix will take the call.
+      </Text>
+      <ArrowLink href={`mailto:${site.email}?subject=Reference%20request`}>
+        Request references
+      </ArrowLink>
+    </div>
+  </Wrapper>
+</section>

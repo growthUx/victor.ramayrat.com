@@ -1,0 +1,196 @@
+<!-- Smooth scroll and scroll motion, loaded once in the base layout. Mark
+     what should move, nothing else animates:
+     - data-split: a heading rises in line by line from behind a mask.
+     - data-fill: a paragraph fills word by word from grey to ink while it
+       scrolls through the screen.
+     - data-reveal: a photo box uncovers from the bottom up, its image
+       settling from a slight zoom.
+     - data-parallax: on a photo box with overflow hidden, the image drifts
+       inside the frame while it crosses the screen.
+     Anything already on screen plays when the page opens. Nothing moves and
+     nothing is hidden for reduced motion. -->
+<script>
+  import Lenis from "lenis";
+  import "lenis/dist/lenis.css";
+  import { gsap } from "gsap";
+  import { ScrollTrigger } from "gsap/ScrollTrigger";
+  import { SplitText } from "gsap/SplitText";
+
+  gsap.registerPlugin(ScrollTrigger, SplitText);
+
+  const start = "top 88%";
+
+  gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
+    // Anything marked data-lenis-prevent (the menu panel) keeps its own scroll.
+    const lenis = new Lenis({ anchors: true });
+    lenis.on("scroll", ScrollTrigger.update);
+    const raf = (time: number) => lenis.raf(time * 1000);
+    gsap.ticker.add(raf);
+    gsap.ticker.lagSmoothing(0);
+
+    // Split only once Switzer is in, or the lines break at the fallback's widths.
+    const fontsIn = Promise.all([
+      document.fonts.load("500 1em Switzer"),
+      document.fonts.ready,
+    ]).catch(() => {});
+    // Headings start from the browser's own observer: it never goes stale
+    // when the font swap or images shift the page.
+    const queued = new Map<Element, () => void>();
+    const headings = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting && entry.boundingClientRect.top > 0) return;
+          headings.unobserve(entry.target);
+          queued.get(entry.target)?.();
+          queued.delete(entry.target);
+        }),
+      { rootMargin: "0px 0px -12% 0px" },
+    );
+
+    // SplitText never breaks inside "one-person", but the browser does once
+    // the split is reverted, so the heading would re-wrap after playing.
+    // Keeping hyphenated words whole gives the same lines before and after.
+    const keepHyphenatedWords = (root: HTMLElement) => {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      const nodes: Text[] = [];
+      while (walker.nextNode()) nodes.push(walker.currentNode as Text);
+      nodes.forEach((node) => {
+        const parts = (node.textContent ?? "").split(/(\S+-\S+)/);
+        if (parts.length === 1) return;
+        const fragment = document.createDocumentFragment();
+        parts.forEach((part, index) => {
+          if (index % 2 === 0) {
+            fragment.append(part);
+            return;
+          }
+          const word = document.createElement("span");
+          word.style.whiteSpace = "nowrap";
+          word.textContent = part;
+          fragment.append(word);
+        });
+        node.replaceWith(fragment);
+      });
+    };
+
+    fontsIn.then(() => {
+      gsap.utils.toArray<HTMLElement>("[data-split]").forEach((heading) => {
+        keepHyphenatedWords(heading);
+        const split = SplitText.create(heading, { type: "lines", mask: "lines" });
+        // Masks are one line tall; tight leading would cut descenders, and
+        // the first line's accents and ©. Padding only on one side of each
+        // gap, so collapsing margins keep the leading intact.
+        gsap.set(split.masks, { paddingBottom: "0.22em", marginBottom: "-0.22em" });
+        gsap.set(split.masks[0], { paddingTop: "0.15em", marginTop: "-0.15em" });
+        gsap.set(split.lines, { yPercent: 150 });
+        // The masks hide the lines from here on; the heading itself has to
+        // stay visible so assistive tech keeps it in the outline.
+        gsap.set(heading, { opacity: 1 });
+
+        // Back to plain text when done, so resizing rewraps it normally.
+        const play = () => {
+          gsap.to(split.lines, {
+            yPercent: 0,
+            duration: 1.2,
+            ease: "expo.out",
+            stagger: 0.08,
+            onComplete: () => split.revert(),
+          });
+        };
+        if (heading.getBoundingClientRect().top < window.innerHeight * 0.88) {
+          play();
+        } else {
+          headings.observe(heading);
+          queued.set(heading, play);
+        }
+      });
+
+      gsap.utils.toArray<HTMLElement>("[data-fill]").forEach((paragraph) =>
+        SplitText.create(paragraph, {
+          type: "words",
+          autoSplit: true,
+          // A plain paragraph can't carry an aria-label, so the words stay
+          // as the readable text.
+          aria: "none",
+          onSplit: (split) =>
+            gsap.fromTo(
+              split.words,
+              // The lightest grey that still passes 3:1 for large text.
+              { opacity: 0.5 },
+              {
+                opacity: 1,
+                ease: "none",
+                stagger: 0.1,
+                scrollTrigger: {
+                  trigger: paragraph,
+                  start: "top 85%",
+                  end: "bottom 45%",
+                  scrub: true,
+                },
+              },
+            ),
+        }),
+      );
+
+      // The font swap moved everything below the fold: measure again.
+      ScrollTrigger.refresh();
+    });
+    window.addEventListener("load", () => ScrollTrigger.refresh(), { once: true });
+
+    gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach((box) => {
+      const image = box.querySelector("img");
+      const timeline = gsap.timeline({
+        scrollTrigger: { trigger: box, start, once: true },
+      });
+      timeline.fromTo(
+        box,
+        { clipPath: "inset(100% 0% 0% 0%)" },
+        {
+          clipPath: "inset(0% 0% 0% 0%)",
+          duration: 1.4,
+          ease: "expo.inOut",
+          clearProps: "clipPath",
+        },
+      );
+      if (image && !box.hasAttribute("data-parallax")) {
+        timeline.from(
+          image,
+          { scale: 1.2, duration: 1.8, ease: "expo.out", clearProps: "transform" },
+          0.2,
+        );
+      }
+    });
+
+    gsap.utils.toArray<HTMLElement>("[data-parallax]").forEach((box) => {
+      const image = box.querySelector("img");
+      if (!image) return;
+      gsap.fromTo(
+        image,
+        { yPercent: -7, scale: 1.16 },
+        {
+          yPercent: 7,
+          ease: "none",
+          scrollTrigger: {
+            trigger: box,
+            start: "top bottom",
+            end: "bottom top",
+            scrub: true,
+          },
+        },
+      );
+    });
+
+    return () => {
+      headings.disconnect();
+      gsap.ticker.remove(raf);
+      lenis.destroy();
+    };
+  });
+</script>
+
+<style is:global>
+  @media (prefers-reduced-motion: no-preference) {
+    [data-split] {
+      opacity: 0;
+    }
+  }
+</style>

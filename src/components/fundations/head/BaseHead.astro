@@ -1,0 +1,21 @@
+---
+import Seo from "@/components/fundations/head/Seo.astro";
+import Meta from "@/components/fundations/head/Meta.astro";
+import Fonts from "@/components/fundations/head/Fonts.astro";
+import Favicons from "@/components/fundations/head/Favicons.astro";
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  type?: "website" | "profile";
+  jsonLd?: unknown;
+}
+const { title, description, path, type, jsonLd } = Astro.props;
+---
+
+<Seo title={title} description={description} path={path} type={type} />
+<Meta />
+<Fonts />
+<Favicons />
+{jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}

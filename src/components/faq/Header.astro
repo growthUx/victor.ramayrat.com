@@ -1,0 +1,28 @@
+---
+// Fundations
+import Text from "@/components/fundations/elements/Text.astro";
+import Wrapper from "@/components/fundations/containers/Wrapper.astro";
+---
+
+<section>
+  <Wrapper
+    variant="standard"
+    class="grid grid-cols-4 gap-x-4 gap-y-6 pt-16 pb-16 md:grid-cols-12 md:pt-28 md:pb-24"
+  >
+    <Text
+      tag="p"
+      variant="textSM"
+      class="col-span-4 text-muted-foreground md:col-span-3"
+    >
+      (FAQ)
+    </Text>
+    <div class="col-span-4 md:col-span-9">
+      <Text tag="h1" variant="display2XL" class="max-w-5xl text-pretty lg:text-balance" data-split>
+        What hiring managers ask me most
+      </Text>
+      <Text tag="p" variant="textLG" class="mt-6 max-w-lg text-muted-foreground">
+        Short answers about my work, my role target, and how I operate.
+      </Text>
+    </div>
+  </Wrapper>
+</section>

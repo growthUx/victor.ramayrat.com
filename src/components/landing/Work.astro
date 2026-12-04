@@ -1,0 +1,62 @@
+---
+// Fundations
+import { getCollection } from "astro:content";
+import Text from "@/components/fundations/elements/Text.astro";
+import ArrowLink from "@/components/fundations/elements/ArrowLink.astro";
+import ArrowRight from "@/components/fundations/icons/ArrowRight.astro";
+import Wrapper from "@/components/fundations/containers/Wrapper.astro";
+
+const all = (await getCollection("work")).sort(
+  (a, b) => a.data.order - b.data.order
+);
+const projects = all.slice(0, 4);
+---
+
+<section>
+  <Wrapper variant="standard" class="pb-24 md:pb-40">
+    <div class="grid grid-cols-4 items-end gap-x-4 gap-y-6 md:grid-cols-12">
+      <Text
+        tag="p"
+        variant="textSM"
+        class="col-span-4 text-muted-foreground md:col-span-3"
+      >
+        (Selected work)
+      </Text>
+      <Text tag="h2" variant="display2XL" class="col-span-4 md:col-span-6" data-split>
+        Systems I build and run
+      </Text>
+      <ArrowLink href="/work" class="col-span-4 md:col-span-3 md:justify-self-end">
+        All work ({all.length})
+      </ArrowLink>
+    </div>
+    <ul class="mt-16 border-b border-border md:ml-[25%] md:mt-24">
+      {
+        projects.map((project, index) => (
+          <li class="border-t border-border">
+            <a
+              href={`/work/${project.id}`}
+              class="group grid grid-cols-4 items-baseline gap-x-4 gap-y-1 py-6 md:grid-cols-9"
+            >
+              <Text tag="span" variant="textSM" class="col-span-4 text-muted-foreground md:col-span-1">
+                {String(index + 1).padStart(2, "0")}
+              </Text>
+              <Text
+                tag="h3"
+                variant="displaySM"
+                class="col-span-4 transition-transform duration-500 ease-out md:col-span-4 md:group-hover:translate-x-2"
+              >
+                {project.data.title}
+              </Text>
+              <Text tag="span" variant="textSM" class="col-span-3 text-muted-foreground md:col-span-3">
+                {project.data.discipline}
+              </Text>
+              <span class="col-span-1 flex justify-end">
+                <ArrowRight class="size-4 transition-transform duration-300 group-hover:translate-x-1" />
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </Wrapper>
+</section>

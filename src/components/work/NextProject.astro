@@ -1,0 +1,46 @@
+---
+// Fundations
+import type { CollectionEntry } from "astro:content";
+import Text from "@/components/fundations/elements/Text.astro";
+import ArrowLink from "@/components/fundations/elements/ArrowLink.astro";
+import ArrowRight from "@/components/fundations/icons/ArrowRight.astro";
+import Wrapper from "@/components/fundations/containers/Wrapper.astro";
+
+interface Props {
+  project: CollectionEntry<"work">;
+}
+
+const { project } = Astro.props;
+---
+
+<section>
+  <Wrapper
+    variant="standard"
+    class="grid grid-cols-4 gap-x-4 gap-y-6 py-24 md:grid-cols-12 md:py-40"
+  >
+    <div class="col-span-4 flex items-baseline justify-between gap-4 md:col-span-3 md:flex-col md:justify-start">
+      <Text tag="h2" variant="textSM" class="text-muted-foreground">
+        (Next case)
+      </Text>
+      <ArrowLink href="/work">All work</ArrowLink>
+    </div>
+    <a
+      href={`/work/${project.id}`}
+      class="group col-span-4 border-t border-border pt-6 md:col-span-9"
+    >
+      <Text
+        tag="p"
+        variant="displayXL"
+        class="text-balance transition-transform duration-500 ease-out md:group-hover:translate-x-3"
+      >
+        {project.data.title}
+      </Text>
+      <span class="mt-4 flex items-center gap-3 text-muted-foreground">
+        <Text tag="span" variant="textSM">
+          {project.data.discipline}
+        </Text>
+        <ArrowRight class="size-4 text-foreground transition-transform duration-300 group-hover:translate-x-1" />
+      </span>
+    </a>
+  </Wrapper>
+</section>

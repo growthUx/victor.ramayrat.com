@@ -1,0 +1,186 @@
+---
+// Fundations
+import Text from "@/components/fundations/elements/Text.astro";
+import Button from "@/components/fundations/elements/Button.astro";
+import ArrowRight from "@/components/fundations/icons/ArrowRight.astro";
+import Wrapper from "@/components/fundations/containers/Wrapper.astro";
+import { site } from "@/data/site";
+
+const details = [
+  { label: "Email", value: site.email, href: `mailto:${site.email}` },
+  {
+    label: "LinkedIn",
+    value: "linkedin.com/in/victorramayrat",
+    href: site.linkedin,
+  },
+  { label: "CV", value: "PDF résumé", href: site.cv },
+  { label: "Based in", value: site.location },
+];
+
+const field =
+  "mt-2 block w-full border-0 border-b border-border bg-transparent px-0 py-3 text-base tracking-[-0.01em] placeholder:text-muted-foreground/70 focus:border-foreground focus:ring-0";
+---
+
+<section>
+  <Wrapper
+    variant="standard"
+    class="grid grid-cols-4 gap-x-4 gap-y-6 pt-16 pb-16 md:grid-cols-12 md:pt-28 md:pb-24"
+  >
+    <Text
+      tag="p"
+      variant="textSM"
+      class="col-span-4 text-muted-foreground md:col-span-3"
+    >
+      (Contact)
+    </Text>
+    <div class="col-span-4 md:col-span-9">
+      <Text tag="h1" variant="display2XL" class="max-w-4xl text-pretty lg:text-balance" data-split>
+        Hiring a marketing engineer? Let&rsquo;s talk.
+      </Text>
+      <Text tag="p" variant="textLG" class="mt-6 max-w-lg text-muted-foreground">
+        Send a role, a job description, or a problem. I read every message. I
+        give an honest read on fit, including when it is not a fit.
+      </Text>
+    </div>
+  </Wrapper>
+
+  <Wrapper
+    variant="standard"
+    class="grid grid-cols-4 gap-x-4 gap-y-16 pb-24 md:grid-cols-12 md:pb-40"
+  >
+    <dl class="col-span-4 flex flex-col gap-6 md:col-span-3">
+      {
+        details.map((detail) => (
+          <div>
+            <dt class="text-xs text-muted-foreground">{detail.label}</dt>
+            <dd class="mt-1 text-sm">
+              {detail.href ? (
+                <a href={detail.href} class="break-words transition-colors hover:text-muted-foreground">
+                  {detail.value}
+                </a>
+              ) : (
+                detail.value
+              )}
+            </dd>
+          </div>
+        ))
+      }
+      <div>
+        <dt class="text-xs text-muted-foreground">Availability</dt>
+        <dd class="mt-1 flex items-start gap-2 text-sm">
+          <span class="mt-[0.45em] size-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true"></span>
+          {site.availability}
+        </dd>
+      </div>
+    </dl>
+
+    <div class="col-span-4 md:col-span-9 lg:col-span-7">
+      <form
+        action="https://splitforms.com/api/submit"
+        method="post"
+        class="flex flex-col gap-10"
+        data-contact-form
+      >
+        <input type="hidden" name="access_key" value="1ba95ec0c5b149bb837a4177ef7ef795" />
+        <input type="checkbox" name="botcheck" class="hidden" tabindex="-1" autocomplete="off" />
+        <div class="grid gap-10 md:grid-cols-2 md:gap-4">
+          <label class="block">
+            <span class="text-xs text-muted-foreground">Name</span>
+            <input type="text" name="name" autocomplete="name" required placeholder="Jane Doe" class={field} />
+          </label>
+          <label class="block">
+            <span class="text-xs text-muted-foreground">Email</span>
+            <input type="email" name="email" autocomplete="email" required placeholder="jane@company.com" class={field} />
+          </label>
+        </div>
+        <label class="block">
+          <span class="text-xs text-muted-foreground">Message</span>
+          <textarea
+            name="message"
+            rows="5"
+            required
+            placeholder="Tell me about the role, the team, or the problem."
+            class:list={[field, "resize-none"]}
+          ></textarea>
+        </label>
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <p
+            class="max-w-xs text-xs leading-normal text-muted-foreground"
+            data-form-status
+            role="status"
+            aria-live="polite"
+          >
+            Your details are only used to reply to this message.
+          </p>
+          <Button type="submit" size="base" data-submit>
+            <span data-submit-label>Send message</span>
+            <ArrowRight slot="right-icon" class="size-3.5" />
+          </Button>
+        </div>
+      </form>
+
+      <div hidden tabindex="-1" data-form-done role="status" aria-live="polite">
+        <Text tag="p" variant="displayMD">Thank you. Your message is sent.</Text>
+        <Text tag="p" variant="textLG" class="mt-4 max-w-md text-muted-foreground">
+          I will reply to the email address you gave.
+        </Text>
+      </div>
+
+      <Text tag="p" variant="textXS" class="mt-10 text-muted-foreground">
+        Form powered by
+        <a
+          href="https://splitforms.com"
+          target="_blank"
+          rel="sponsored noopener"
+          class="text-foreground transition-colors hover:text-muted-foreground"
+          >splitforms</a
+        >
+      </Text>
+    </div>
+  </Wrapper>
+</section>
+
+<script is:inline src="https://splitforms.com/embed.js" async></script>
+<script>
+  import { site } from "@/data/site";
+
+  const form = document.querySelector<HTMLFormElement>("[data-contact-form]");
+  const status = document.querySelector<HTMLElement>("[data-form-status]");
+  const done = document.querySelector<HTMLElement>("[data-form-done]");
+  const button = form?.querySelector<HTMLButtonElement>("[data-submit]");
+  const label = form?.querySelector<HTMLElement>("[data-submit-label]");
+  const fallback = "Your details are only used to reply to this message.";
+
+  form?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!button || !label || !status) return;
+    button.disabled = true;
+    label.textContent = "Sending…";
+    status.textContent = fallback;
+    status.classList.remove("text-accent");
+    try {
+      const response = await fetch(form.action, {
+        method: "POST",
+        headers: { Accept: "application/json" },
+        body: new FormData(form),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || data.success === false) {
+        throw new Error(data.message || "The message did not send.");
+      }
+      (window as any).splitforms?.done?.(form);
+      form.reset();
+      form.hidden = true;
+      if (done) {
+        done.hidden = false;
+        done.focus();
+      }
+    } catch (error) {
+      status.classList.add("text-accent");
+      status.textContent = `${(error as Error).message || "The message did not send."} Try again, or email ${site.email}.`;
+    } finally {
+      button.disabled = false;
+      label.textContent = "Send message";
+    }
+  });
+</script>

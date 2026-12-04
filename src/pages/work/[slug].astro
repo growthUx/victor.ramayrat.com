@@ -1,0 +1,27 @@
+---
+// Fundations
+import { getCollection, render, type CollectionEntry } from "astro:content";
+import WorkLayout from "@/layouts/WorkLayout.astro";
+
+export async function getStaticPaths() {
+  const projects = (await getCollection("work")).sort(
+    (a, b) => a.data.order - b.data.order
+  );
+  return projects.map((project, index) => ({
+    params: { slug: project.id },
+    props: { project, next: projects[(index + 1) % projects.length] },
+  }));
+}
+
+interface Props {
+  project: CollectionEntry<"work">;
+  next: CollectionEntry<"work">;
+}
+
+const { project, next } = Astro.props;
+const { Content } = await render(project);
+---
+
+<WorkLayout frontmatter={project.data} project={project} next={next}>
+  <Content />
+</WorkLayout>

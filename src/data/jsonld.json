@@ -1,0 +1,395 @@
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebSite",
+   "@id": "https://victor.ramayrat.com/#website",
+   "url": "https://victor.ramayrat.com/",
+   "name": "Victor Ramayrat",
+   "inLanguage": "en-US",
+   "publisher": {
+    "@id": "https://victor.ramayrat.com/#person"
+   }
+  },
+  {
+   "@type": "ProfilePage",
+   "@id": "https://victor.ramayrat.com/#profilepage",
+   "url": "https://victor.ramayrat.com/",
+   "name": "Victor Ramayrat · Marketing Engineer · AI Search (AEO/GEO), Content Engineering, GTM Stack",
+   "isPartOf": {
+    "@id": "https://victor.ramayrat.com/#website"
+   },
+   "mainEntity": {
+    "@id": "https://victor.ramayrat.com/#person"
+   },
+   "about": {
+    "@id": "https://victor.ramayrat.com/#person"
+   },
+   "inLanguage": "en-US",
+   "dateModified": "2026-10-26"
+  },
+  {
+   "@type": "Person",
+   "@id": "https://victor.ramayrat.com/#person",
+   "name": "Victor Ramayrat",
+   "givenName": "Victor",
+   "familyName": "Ramayrat",
+   "honorificSuffix": "MBA",
+   "jobTitle": "Marketing Engineer",
+   "description": "Victor Ramayrat is a marketing engineer in San Jose, California. He leads the digital experience (website, CMS, and digital assets) and connects it to the marketing technology stack: CRM, tag management, analytics, and customer data tools. He has 10+ years of marketing systems work at PwC, Tradeshift, Palo Alto Networks, and Redkix.",
+   "url": "https://victor.ramayrat.com/",
+   "email": "mailto:victor@ramayrat.com",
+   "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "San Jose",
+    "addressRegion": "CA",
+    "addressCountry": "US"
+   },
+   "homeLocation": {
+    "@type": "Place",
+    "name": "San Francisco Bay Area"
+   },
+   "sameAs": [
+    "https://www.linkedin.com/in/victorramayrat",
+    "https://growthux.com"
+   ],
+   "worksFor": [
+    {
+     "@id": "https://victor.ramayrat.com/#pegasus"
+    }
+   ],
+   "hasOccupation": {
+    "@type": "Occupation",
+    "name": "Marketing Engineer",
+    "occupationLocation": {
+     "@type": "City",
+     "name": "San Jose, California"
+    },
+    "skills": "AI search (AEO and GEO), content engineering, schema and structured data, llms.txt, HubSpot administration, HubSpot custom objects and workflows, marketing automation, CRM data migration, GTM stack integrations, Google Tag Manager, GA4, Segment, BigQuery, Apollo, Resend, Ahrefs, Profound, AI agents and workflows, Claude Code, n8n, Zapier, WordPress, Next.js, community building on Gradual, Webflow, retrieval-augmented generation (RAG), LLM guardrails, model routing and fallback, Cloudflare Workers AI, AI Gateway, Turnstile"
+   },
+   "knowsAbout": [
+    {
+     "@type": "Thing",
+     "name": "Answer engine optimization (AEO)"
+    },
+    {
+     "@type": "Thing",
+     "name": "Generative engine optimization (GEO)",
+     "sameAs": "https://en.wikipedia.org/wiki/Generative_engine_optimization"
+    },
+    {
+     "@type": "Thing",
+     "name": "AI search visibility"
+    },
+    {
+     "@type": "Thing",
+     "name": "Query fan-out"
+    },
+    {
+     "@type": "Thing",
+     "name": "Content engineering"
+    },
+    {
+     "@type": "Thing",
+     "name": "Structured data and Schema.org (JSON-LD)",
+     "sameAs": "https://en.wikipedia.org/wiki/Schema.org"
+    },
+    {
+     "@type": "Thing",
+     "name": "llms.txt"
+    },
+    {
+     "@type": "Thing",
+     "name": "Search engine optimization",
+     "sameAs": "https://en.wikipedia.org/wiki/Search_engine_optimization"
+    },
+    {
+     "@type": "Thing",
+     "name": "Marketing automation",
+     "sameAs": "https://en.wikipedia.org/wiki/Marketing_automation"
+    },
+    {
+     "@type": "Thing",
+     "name": "HubSpot",
+     "sameAs": "https://en.wikipedia.org/wiki/HubSpot"
+    },
+    {
+     "@type": "Thing",
+     "name": "HubSpot custom objects and workflows"
+    },
+    {
+     "@type": "Thing",
+     "name": "Salesforce",
+     "sameAs": "https://en.wikipedia.org/wiki/Salesforce"
+    },
+    {
+     "@type": "Thing",
+     "name": "Customer relationship management",
+     "sameAs": "https://en.wikipedia.org/wiki/Customer_relationship_management"
+    },
+    {
+     "@type": "Thing",
+     "name": "Google Tag Manager",
+     "sameAs": "https://en.wikipedia.org/wiki/Google_Tag_Manager"
+    },
+    {
+     "@type": "Thing",
+     "name": "Segment CDP"
+    },
+    {
+     "@type": "Thing",
+     "name": "AI agents and agentic workflows"
+    },
+    {
+     "@type": "Thing",
+     "name": "Claude Code"
+    },
+    {
+     "@type": "Thing",
+     "name": "n8n and Zapier automation"
+    },
+    {
+     "@type": "Thing",
+     "name": "GTM engineering"
+    },
+    {
+     "@type": "Thing",
+     "name": "WordPress",
+     "sameAs": "https://en.wikipedia.org/wiki/WordPress"
+    },
+    {
+     "@type": "Thing",
+     "name": "Community building (Gradual)"
+    }
+   ],
+   "alumniOf": [
+    {
+     "@type": "CollegeOrUniversity",
+     "name": "National University",
+     "sameAs": "https://en.wikipedia.org/wiki/National_University_(California)"
+    },
+    {
+     "@type": "CollegeOrUniversity",
+     "name": "California State University, Fresno",
+     "alternateName": "Fresno State",
+     "sameAs": "https://en.wikipedia.org/wiki/California_State_University,_Fresno"
+    },
+    {
+     "@type": "CollegeOrUniversity",
+     "name": "Community College of the Air Force",
+     "sameAs": "https://en.wikipedia.org/wiki/Community_College_of_the_Air_Force"
+    }
+   ],
+   "hasCredential": [
+    {
+     "@type": "EducationalOccupationalCredential",
+     "name": "Master of Business Administration (M.B.A.)",
+     "credentialCategory": "degree",
+     "recognizedBy": {
+      "@type": "CollegeOrUniversity",
+      "name": "National University"
+     }
+    },
+    {
+     "@type": "EducationalOccupationalCredential",
+     "name": "B.S., Information Systems",
+     "credentialCategory": "degree",
+     "recognizedBy": {
+      "@type": "CollegeOrUniversity",
+      "name": "California State University, Fresno"
+     }
+    }
+   ],
+   "seeks": {
+    "@type": "Demand",
+    "name": "Full-time Marketing Engineer role",
+    "description": "Victor Ramayrat is not actively looking for a new role. He is open to a full-time role that is a strong fit for the needs of the company. The right role is one where his impact and the value he brings make a clear difference."
+   }
+  },
+  {
+   "@type": "Organization",
+   "@id": "https://victor.ramayrat.com/#pegasus",
+   "name": "Pegasus Strategy Co.",
+   "url": "https://pegasusstrategy.co",
+   "description": "A GTM strategy firm. Victor Ramayrat is a fractional marketing engineer for its clients."
+  },
+  {
+   "@type": "Organization",
+   "@id": "https://victor.ramayrat.com/#marketgrowth",
+   "name": "MarketGrowth",
+   "url": "https://marketgrowth.io",
+   "description": "The consulting and publishing company that Victor Ramayrat founded. Socient.net is its studio brand for nonprofits and social enterprises.",
+   "founder": {
+    "@id": "https://victor.ramayrat.com/#person"
+   }
+  },
+  {
+   "@type": "Organization",
+   "@id": "https://victor.ramayrat.com/#orbytt",
+   "name": "Orbytt",
+   "url": "https://orbytt.ai",
+   "description": "A community platform that connects Filipino virtual talent with businesses worldwide.",
+   "founder": {
+    "@id": "https://victor.ramayrat.com/#person"
+   }
+  },
+  {
+   "@type": "Organization",
+   "@id": "https://victor.ramayrat.com/#socient",
+   "name": "Socient",
+   "url": "https://socient.net",
+   "description": "An AI-native studio for social enterprises and nonprofits: website builds, marketing automation, and AI visibility audits.",
+   "founder": {
+    "@id": "https://victor.ramayrat.com/#person"
+   },
+   "parentOrganization": {
+    "@id": "https://victor.ramayrat.com/#marketgrowth"
+   }
+  },
+  {
+   "@type": "Organization",
+   "@id": "https://victor.ramayrat.com/#ageo",
+   "name": "A/GEO Research",
+   "url": "https://ageoresearch.com",
+   "description": "Research and news about AI search visibility (AEO and GEO). Victor Ramayrat founded it. The site has a free AI Visibility Score scanner and Ask A/GEO, a RAG chat assistant built on Claude and Cloudflare with guardrails.",
+   "founder": {
+    "@id": "https://victor.ramayrat.com/#person"
+   },
+   "knowsAbout": [
+    "Answer engine optimization",
+    "Generative engine optimization",
+    "AI search visibility"
+   ]
+  },
+  {
+   "@type": "SoftwareSourceCode",
+   "@id": "https://victor.ramayrat.com/#openact",
+   "name": "OpenAct",
+   "url": "https://openact.ing",
+   "license": "https://www.apache.org/licenses/LICENSE-2.0",
+   "programmingLanguage": "TypeScript",
+   "runtimePlatform": "Cloudflare Workers",
+   "description": "An open source framework for agentic business apps on Cloudflare, with a Projects app and a Docs app. Its AI agent acts for a person and never has more power than that person's role.",
+   "author": {
+    "@id": "https://victor.ramayrat.com/#person"
+   }
+  },
+  {
+   "@type": "Organization",
+   "@id": "https://victor.ramayrat.com/#agentledgtm",
+   "name": "AgentLedGTM",
+   "url": "https://agentledgtm.com",
+   "description": "A publication for agent-led growth teams, with playbooks, interactive tools, and industry news.",
+   "founder": {
+    "@id": "https://victor.ramayrat.com/#person"
+   },
+   "parentOrganization": {
+    "@id": "https://victor.ramayrat.com/#marketgrowth"
+   }
+  },
+  {
+   "@type": "NGO",
+   "@id": "https://victor.ramayrat.com/#canine",
+   "name": "Canine Companions",
+   "url": "https://canine.org",
+   "description": "National nonprofit. Victor Ramayrat delivered its AEO and GEO work as a Socient.net client."
+  },
+  {
+   "@type": "NGO",
+   "@id": "https://victor.ramayrat.com/#onepurse",
+   "name": "One Purse",
+   "url": "https://onepurse.org"
+  },
+  {
+   "@type": "Organization",
+   "@id": "https://victor.ramayrat.com/#itil",
+   "name": "ITIL.com community (PeopleCert)",
+   "url": "https://itil.com"
+  },
+  {
+   "@type": "ItemList",
+   "@id": "https://victor.ramayrat.com/#portfolio",
+   "name": "Selected work by Victor Ramayrat",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "item": {
+      "@type": "WebSite",
+      "name": "Orbytt",
+      "url": "https://orbytt.ai",
+      "description": "Talent discovery platform for offshore talent.",
+      "creator": {
+       "@id": "https://victor.ramayrat.com/#person"
+      }
+     }
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "item": {
+      "@type": "WebSite",
+      "name": "Socient",
+      "url": "https://socient.net",
+      "description": "Marketing and content engineering services: website management, marketing automation, and AEO, GEO, and SEO visibility.",
+      "creator": {
+       "@id": "https://victor.ramayrat.com/#person"
+      }
+     }
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "item": {
+      "@type": "WebSite",
+      "name": "Pegasus Strategy Co.",
+      "url": "https://pegasusstrategy.co",
+      "description": "Web presence for an AI-powered team, built on Next.js and Sanity CMS.",
+      "creator": {
+       "@id": "https://victor.ramayrat.com/#person"
+      }
+     }
+    },
+    {
+     "@type": "ListItem",
+     "position": 4,
+     "item": {
+      "@type": "WebSite",
+      "name": "Prema",
+      "url": "https://prema.ai",
+      "description": "AI service that calls the people you care about on a schedule and sends you a short note on how they are doing.",
+      "creator": {
+       "@id": "https://victor.ramayrat.com/#person"
+      }
+     }
+    },
+    {
+     "@type": "ListItem",
+     "position": 5,
+     "item": {
+      "@type": "WebSite",
+      "name": "MotherBotanist",
+      "url": "https://motherbotanist.com",
+      "description": "Office plant care for Bay Area companies, with a client portal for plant photos and care records.",
+      "creator": {
+       "@id": "https://victor.ramayrat.com/#person"
+      }
+     }
+    },
+    {
+     "@type": "ListItem",
+     "position": 6,
+     "item": {
+      "@type": "WebSite",
+      "name": "Redkix",
+      "url": "https://dev-kix.pantheonsite.io/",
+      "description": "Marketing website for Redkix, a messaging startup that Meta acquired. Built on WordPress and connected to Salesforce and Segment.",
+      "creator": {
+       "@id": "https://victor.ramayrat.com/#person"
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,23 @@
+---
+// Text links never underline: they carry an arrow that nudges on hover.
+import ArrowRight from "@/components/fundations/icons/ArrowRight.astro";
+
+interface Props {
+  href: string;
+  class?: string;
+  [key: string]: unknown;
+}
+const { href, class: className, ...rest } = Astro.props;
+---
+
+<a
+  href={href}
+  class:list={[
+    "group/arrow inline-flex items-center gap-1.5 text-sm font-medium tracking-[-0.01em]",
+    className,
+  ]}
+  {...rest}
+>
+  <slot />
+  <ArrowRight class="size-3.5 transition-transform duration-300 group-hover/arrow:translate-x-1" />
+</a>

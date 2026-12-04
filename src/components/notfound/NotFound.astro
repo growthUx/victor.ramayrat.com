@@ -1,0 +1,63 @@
+---
+// Fundations
+import Text from "@/components/fundations/elements/Text.astro";
+import ArrowLink from "@/components/fundations/elements/ArrowLink.astro";
+import ArrowRight from "@/components/fundations/icons/ArrowRight.astro";
+import Wrapper from "@/components/fundations/containers/Wrapper.astro";
+
+const links = [
+  { label: "Work", detail: "Client programs and platforms", href: "/work" },
+  { label: "Experience", detail: "Role by role", href: "/experience" },
+  { label: "About", detail: "Who I am", href: "/about" },
+  { label: "FAQ", detail: "What hiring managers ask", href: "/faq" },
+  { label: "Contact", detail: "Send a message", href: "/contact" },
+];
+---
+
+<section>
+  <Wrapper
+    variant="standard"
+    class="grid min-h-[calc(100svh-4rem)] grid-cols-4 content-between gap-x-4 gap-y-16 pt-12 pb-8 md:grid-cols-12 md:pt-20"
+  >
+    <div class="col-span-4 grid grid-cols-4 gap-x-4 gap-y-6 md:col-span-12 md:grid-cols-12">
+      <Text
+        tag="p"
+        variant="textSM"
+        class="col-span-4 text-muted-foreground md:col-span-3"
+      >
+        (Error 404)
+      </Text>
+      <div class="col-span-4 md:col-span-9">
+        <Text tag="h1" variant="displayHero">Not here</Text>
+        <Text tag="p" variant="textLG" class="mt-8 max-w-md text-muted-foreground">
+          This page moved or never existed. Start from one of these.
+        </Text>
+        <ArrowLink href="/" class="mt-8">Back to home</ArrowLink>
+      </div>
+    </div>
+
+    <ul class="col-span-4 border-b border-border md:col-span-9 md:col-start-4">
+      {
+        links.map((link) => (
+          <li class="border-t border-border">
+            <a href={link.href} class="group flex items-center justify-between gap-4 py-4">
+              <Text
+                tag="span"
+                variant="displaySM"
+                class="transition-transform duration-500 ease-out group-hover:translate-x-2"
+              >
+                {link.label}
+              </Text>
+              <span class="flex items-center gap-3 text-muted-foreground">
+                <Text tag="span" variant="textSM" class="hidden sm:block">
+                  {link.detail}
+                </Text>
+                <ArrowRight class="size-4 text-foreground transition-transform duration-300 group-hover:translate-x-1" />
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </Wrapper>
+</section>

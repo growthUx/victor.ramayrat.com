@@ -1,0 +1,30 @@
+---
+// Fundations
+import Text from "@/components/fundations/elements/Text.astro";
+import Wrapper from "@/components/fundations/containers/Wrapper.astro";
+import { tools } from "@/data/site";
+---
+
+<section>
+  <Wrapper
+    variant="standard"
+    class="grid grid-cols-4 gap-x-4 gap-y-4 pb-24 md:grid-cols-12 md:pb-40"
+  >
+    <Text
+      tag="h2"
+      variant="textSM"
+      class="col-span-4 text-muted-foreground md:col-span-3 md:pt-5"
+    >
+      (Tools I operate)
+    </Text>
+    <ul class="col-span-4 grid border-b border-border md:col-span-9 md:grid-cols-2 md:gap-x-4">
+      {
+        tools.map((tool) => (
+          <li class="border-t border-border py-4 md:[&:nth-last-child(2):nth-child(odd)]:border-b-0">
+            <Text tag="p" variant="textLG">{tool}</Text>
+          </li>
+        ))
+      }
+    </ul>
+  </Wrapper>
+</section>

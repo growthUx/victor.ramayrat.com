@@ -1,0 +1,62 @@
+---
+// Fundations
+import { Image } from "astro:assets";
+import Text from "@/components/fundations/elements/Text.astro";
+import Wrapper from "@/components/fundations/containers/Wrapper.astro";
+import portrait from "@/images/victor-ramayrat.png";
+---
+
+<section>
+  <Wrapper
+    variant="standard"
+    class="grid grid-cols-4 gap-x-4 gap-y-6 pt-16 pb-16 md:grid-cols-12 md:pt-28 md:pb-24"
+  >
+    <Text
+      tag="p"
+      variant="textSM"
+      class="col-span-4 text-muted-foreground md:col-span-3"
+    >
+      (About)
+    </Text>
+    <div class="col-span-4 md:col-span-9">
+      <Text tag="h1" variant="display2XL" class="max-w-5xl text-pretty lg:text-balance" data-split>
+        A marketer who builds
+      </Text>
+      <Text tag="p" variant="textLG" class="mt-6 max-w-lg text-muted-foreground">
+        Marketing engineer in San Jose, California. I lead the digital
+        experience and connect it to the marketing stack.
+      </Text>
+    </div>
+  </Wrapper>
+  <Wrapper
+    variant="standard"
+    class="grid grid-cols-4 gap-x-4 gap-y-8 md:grid-cols-12"
+  >
+    <div class="col-span-4 aspect-square overflow-hidden bg-muted md:col-span-5 md:col-start-4" data-reveal>
+      <Image
+        src={portrait}
+        alt="Victor Ramayrat smiling, in a black long-sleeve shirt, in a yellow armchair with green plants behind him"
+        widths={[480, 800]}
+        sizes="(min-width: 768px) 40vw, 100vw"
+        loading="eager"
+        class="size-full object-cover"
+      />
+    </div>
+    <div class="col-span-4 flex flex-col justify-end gap-4 md:col-span-3 md:col-start-10">
+      <dl class="grid gap-4 text-sm">
+        <div>
+          <dt class="mb-1 text-xs text-muted-foreground">Based in</dt>
+          <dd>San Jose, California</dd>
+        </div>
+        <div>
+          <dt class="mb-1 text-xs text-muted-foreground">Degree</dt>
+          <dd>MBA</dd>
+        </div>
+        <div>
+          <dt class="mb-1 text-xs text-muted-foreground">Companies founded</dt>
+          <dd>Orbytt, Socient, A/GEO Research, AgentLedGTM</dd>
+        </div>
+      </dl>
+    </div>
+  </Wrapper>
+</section>

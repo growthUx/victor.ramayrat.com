@@ -1,0 +1,24 @@
+---
+// Fundations
+import type { CollectionEntry } from "astro:content";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import CaseHero from "@/components/work/CaseHero.astro";
+import CaseBody from "@/components/work/CaseBody.astro";
+import NextProject from "@/components/work/NextProject.astro";
+
+interface Props {
+  frontmatter: CollectionEntry<"work">["data"];
+  project: CollectionEntry<"work">;
+  next: CollectionEntry<"work">;
+}
+
+const { frontmatter, project, next } = Astro.props;
+---
+
+<BaseLayout pageTitle={frontmatter.title} description={frontmatter.summary}>
+  <CaseHero project={project} />
+  <CaseBody>
+    <slot />
+  </CaseBody>
+  <NextProject project={next} />
+</BaseLayout>

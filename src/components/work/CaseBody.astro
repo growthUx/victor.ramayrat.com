@@ -1,0 +1,24 @@
+---
+// Fundations
+import Text from "@/components/fundations/elements/Text.astro";
+import Wrapper from "@/components/fundations/containers/Wrapper.astro";
+---
+
+<section>
+  <Wrapper
+    variant="standard"
+    class="grid grid-cols-4 gap-x-4 gap-y-6 py-24 md:grid-cols-12 md:py-32"
+  >
+    <div class="col-span-4 md:col-span-3">
+      <Text tag="h2" variant="textSM" class="text-muted-foreground md:sticky md:top-24">
+        (Overview)
+      </Text>
+    </div>
+    <Wrapper
+      variant="prose"
+      class="col-span-4 max-w-2xl prose-lg prose-headings:text-2xl md:col-span-9"
+    >
+      <slot />
+    </Wrapper>
+  </Wrapper>
+</section>

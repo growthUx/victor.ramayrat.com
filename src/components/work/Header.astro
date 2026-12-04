@@ -1,0 +1,52 @@
+---
+// Fundations
+import Text from "@/components/fundations/elements/Text.astro";
+import Wrapper from "@/components/fundations/containers/Wrapper.astro";
+
+interface Props {
+  client: number;
+  own: number;
+}
+
+const { client, own } = Astro.props;
+
+const meta = [
+  { label: "Client work", value: String(client).padStart(2, "0") },
+  { label: "My platforms", value: String(own).padStart(2, "0") },
+  { label: "Based in", value: "San Jose, California" },
+];
+---
+
+<section>
+  <Wrapper
+    variant="standard"
+    class="grid grid-cols-4 gap-x-4 gap-y-6 pt-16 pb-16 md:grid-cols-12 md:pt-28 md:pb-24"
+  >
+    <Text
+      tag="p"
+      variant="textSM"
+      class="col-span-4 text-muted-foreground md:col-span-3"
+    >
+      (Work)
+    </Text>
+    <div class="col-span-4 md:col-span-9">
+      <Text tag="h1" variant="display2XL" class="max-w-5xl text-pretty lg:text-balance" data-split>
+        Client programs and platforms I build and run
+      </Text>
+      <Text tag="p" variant="textLG" class="mt-6 max-w-lg text-muted-foreground">
+        Each platform is live in production. Each one shows the full job:
+        architecture, build, integrations, and operations.
+      </Text>
+      <dl class="mt-12 grid grid-cols-3 gap-4 text-sm">
+        {
+          meta.map((item) => (
+            <div>
+              <dt class="mb-1 text-xs text-muted-foreground">{item.label}</dt>
+              <dd>{item.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </Wrapper>
+</section>

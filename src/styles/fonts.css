@@ -1,0 +1,5 @@
+/* Loaded in src/components/fundations/head/Fonts.astro. One family for
+   everything, weights 100 to 900. */
+@theme {
+  --font-sans: "Switzer", ui-sans-serif, system-ui, sans-serif;
+}

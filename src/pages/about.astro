@@ -1,0 +1,19 @@
+---
+// Fundations
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Hero from "@/components/about/Hero.astro";
+import Story from "@/components/about/Story.astro";
+import Experience from "@/components/about/Experience.astro";
+import Contact from "@/components/landing/Contact.astro";
+---
+
+<BaseLayout
+  pageTitle="About"
+  type="profile"
+  description="Victor Ramayrat is a marketing engineer in San Jose, California, with 10+ years of marketing systems work and four companies of his own."
+>
+  <Hero />
+  <Story />
+  <Experience />
+  <Contact />
+</BaseLayout>

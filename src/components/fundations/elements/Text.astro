@@ -1,0 +1,68 @@
+---
+export interface Props {
+  tag?:
+    | "a"
+    | "p"
+    | "em"
+    | "span"
+    | "small"
+    | "strong"
+    | "blockquote"
+    | "h1"
+    | "h2"
+    | "h3"
+    | "h4"
+    | "h5"
+    | "h6"; // Defines allowed HTML tags
+  id?: string; // Optional 'id' attribute
+  rel?: string; // Optional rel attribute for anchor tags
+  style?: string; // Specifies inline styles
+  target?: string; // Optional target attribute for links
+  href?: string; // Optional 'href' attribute for anchor tags
+  title?: string; // Optional title attribute for anchor tags
+  variant?: string; // Specifies the style variant of the text
+  class?: string; // Optional prop for additional custom classes
+  ariaLabel?: string; // Optional aria-label attribute for anchor tags
+}
+
+// Define text styles for each variant. Displays are one weight with tight
+// tracking; the name on the home hero uses displayHero.
+const textStyles: Record<string, string> = {
+  displayHero:
+    "text-7xl sm:text-9xl lg:text-[9.5rem] xl:text-[11.5rem] font-medium leading-[0.82] tracking-[-0.06em]",
+  display2XL:
+    "text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-medium leading-[0.9] tracking-[-0.045em]",
+  displayXL:
+    "text-4xl sm:text-5xl md:text-6xl font-medium leading-[0.95] tracking-[-0.04em]",
+  displayLG:
+    "text-3xl sm:text-4xl md:text-5xl font-medium leading-none tracking-[-0.035em]",
+  displayMD:
+    "text-2xl sm:text-3xl md:text-4xl font-medium leading-[1.1] tracking-[-0.03em]",
+  displaySM:
+    "text-xl sm:text-2xl md:text-3xl leading-[1.15] tracking-[-0.025em]",
+  textLG: "text-lg md:text-xl leading-snug tracking-[-0.015em]",
+  textBase: "text-base leading-relaxed tracking-[-0.01em]",
+  textSM: "text-sm leading-normal",
+  textXS: "text-xs leading-normal",
+};
+
+// Destructure props with default values
+const {
+  tag: Tag = "p", // Defaults to paragraph tag
+  class: className = "", // No additional classes by default
+  variant = "textBase", // Defaults to textBase style variant
+  ...rest // Collect remaining props
+} = Astro.props;
+
+// Get the base classes for the specified variant
+const baseClasses = textStyles[variant] || textStyles.textBase; // Fallback to textMD if variant not found
+
+// Combine base classes with any additional custom classes
+const combinedClasses = `${baseClasses} ${className}`.trim();
+---
+
+<Tag class={combinedClasses} {...rest}>
+  <slot name="left-icon" />
+  <slot />
+  <slot name="right-icon" />
+</Tag>

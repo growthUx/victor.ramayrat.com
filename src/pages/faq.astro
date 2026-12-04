@@ -1,0 +1,18 @@
+---
+// Fundations
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Header from "@/components/faq/Header.astro";
+import List from "@/components/faq/List.astro";
+import Contact from "@/components/landing/Contact.astro";
+import { faqPage } from "@/lib/jsonld";
+---
+
+<BaseLayout
+  pageTitle="FAQ"
+  description="Answers about Victor Ramayrat: his work as a marketing engineer, the role he targets, his AEO and GEO and HubSpot projects, and how he uses AI."
+  jsonLd={faqPage()}
+>
+  <Header />
+  <List />
+  <Contact />
+</BaseLayout>

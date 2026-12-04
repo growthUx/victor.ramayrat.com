@@ -1,0 +1,16 @@
+/* Light only. `background` is the white page, `surface` the faint grey
+   panels and cards, `accent` the single red for dots, the active link and
+   "Available". */
+@theme {
+  --color-background: oklch(1 0 0);
+  --color-surface: oklch(0.9761 0 0);
+  --color-foreground: oklch(0.1776 0 0);
+  --color-muted: oklch(0.9551 0 0);
+  --color-muted-foreground: oklch(0.5103 0 0);
+  --color-primary: oklch(0.1776 0 0);
+  --color-primary-foreground: oklch(0.985 0 0);
+  --color-accent: oklch(0.6025 0.2112 32.4);
+  --color-accent-foreground: oklch(1 0 0);
+  --color-border: oklch(0.9219 0 0);
+  --color-ring: oklch(0.1776 0 0);
+}

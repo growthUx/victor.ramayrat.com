@@ -1,0 +1,26 @@
+---
+// Fundations
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Hero from "@/components/landing/Hero.astro";
+import Statement from "@/components/landing/Statement.astro";
+import Stats from "@/components/landing/Stats.astro";
+import Capabilities from "@/components/landing/Capabilities.astro";
+import Work from "@/components/landing/Work.astro";
+import Endorsements from "@/components/landing/Endorsements.astro";
+import Contact from "@/components/landing/Contact.astro";
+import { personGraph } from "@/lib/jsonld";
+---
+
+<BaseLayout
+  type="profile"
+  description="Victor Ramayrat is a marketing engineer in San Jose, California. He leads the digital experience (website, CMS, and digital assets) and connects it to the marketing technology stack: CRM, tag management, and analytics."
+  jsonLd={personGraph()}
+>
+  <Hero />
+  <Statement />
+  <Stats />
+  <Capabilities />
+  <Work />
+  <Endorsements />
+  <Contact />
+</BaseLayout>

@@ -1,0 +1,39 @@
+---
+import { AstroSeo } from "@lexingtonthemes/seo";
+import { site } from "@/data/site";
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  type?: "website" | "profile";
+}
+const { title, description, path, type = "website" } = Astro.props;
+const canonical = new URL(path, site.url).href;
+---
+
+<AstroSeo
+  title={title}
+  description={description}
+  canonical={canonical}
+  openGraph={{
+    url: canonical,
+    title,
+    description,
+    images: [
+      {
+        url: `${site.url}/og.png`,
+        width: 1200,
+        height: 630,
+        alt: "Victor Ramayrat, marketing engineer, San Jose, California",
+        type: "image/png",
+      },
+    ],
+    site_name: site.name,
+    type,
+    locale: "en_US",
+  }}
+  twitter={{
+    cardType: "summary_large_image",
+  }}
+/>

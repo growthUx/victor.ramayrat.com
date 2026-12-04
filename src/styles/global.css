@@ -1,0 +1,12 @@
+@import "tailwindcss";
+@import "./colors.css";
+@import "./fonts.css";
+@plugin "@tailwindcss/typography";
+@plugin "@tailwindcss/forms";
+@layer base {
+  /* Keeps the scrollbar's space when the menu locks scrolling, so the page
+     does not jump sideways. */
+  html {
+    scrollbar-gutter: stable;
+  }
+}

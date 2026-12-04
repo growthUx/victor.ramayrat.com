@@ -1,0 +1,43 @@
+---
+// Fundations
+import Text from "@/components/fundations/elements/Text.astro";
+import ArrowLink from "@/components/fundations/elements/ArrowLink.astro";
+import Wrapper from "@/components/fundations/containers/Wrapper.astro";
+---
+
+<section>
+  <Wrapper
+    variant="standard"
+    class="grid grid-cols-4 gap-x-4 gap-y-6 py-24 md:grid-cols-12 md:py-40"
+  >
+    <Text
+      tag="p"
+      variant="textSM"
+      class="col-span-4 text-muted-foreground md:col-span-3"
+    >
+      (Story)
+    </Text>
+    <div class="col-span-4 md:col-span-9">
+      <Text tag="p" variant="displayLG" class="max-w-5xl" data-fill>
+        For 10+ years I have built the systems behind marketing teams at PwC,
+        Tradeshift, Palo Alto Networks, and Redkix, which Meta acquired. I
+        also founded and run four companies of my own.
+      </Text>
+      <div class="mt-16 grid gap-8 md:grid-cols-2 md:gap-4">
+        <Text tag="p" variant="textBase" class="max-w-md text-muted-foreground">
+          A marketing engineer has marketing judgment and builds the systems
+          that do marketing work. Examples are AI search programs, content
+          workflows, CRM automation, and the integrations between marketing
+          tools. The goal is to replace slow manual tasks with systems that
+          the team uses every day.
+        </Text>
+        <Text tag="p" variant="textBase" class="max-w-md text-muted-foreground">
+          I built and run Orbytt, Socient, A/GEO Research, and AgentLedGTM end
+          to end. I own every system and every result. My companies run
+          without my full-time attention, so I can commit fully to one team.
+        </Text>
+      </div>
+      <ArrowLink href="/experience" class="mt-12">See the full track record</ArrowLink>
+    </div>
+  </Wrapper>
+</section>

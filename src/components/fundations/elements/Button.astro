@@ -1,0 +1,66 @@
+---
+interface Props {
+  variant?: "primary" | "surface" | "none";
+  size?: "sm" | "base";
+  isLink?: boolean;
+  class?: string;
+  [key: string]: unknown;
+}
+const {
+  variant = "primary",
+  size = "sm",
+  isLink = false,
+  class: className,
+  ...rest
+} = Astro.props;
+
+const variantClass = {
+  primary: [
+    "bg-primary",
+    "text-primary-foreground",
+    "hover:bg-primary/85",
+  ],
+  surface: ["bg-surface", "text-foreground", "hover:bg-muted"],
+  none: [],
+};
+
+const sizes = {
+  sm: ["h-9", "px-4", "text-sm"],
+  base: ["h-11", "px-5", "text-sm"],
+};
+
+const classes = [
+  "inline-flex",
+  "items-center",
+  "justify-center",
+  "gap-2",
+  "rounded-full",
+  "font-medium",
+  "tracking-[-0.01em]",
+  "whitespace-nowrap",
+  "transition-colors",
+  "duration-300",
+  "focus-visible:outline-2",
+  "focus-visible:outline-offset-2",
+  "focus-visible:outline-ring",
+  ...variantClass[variant],
+  ...sizes[size],
+  className,
+];
+---
+
+{
+  isLink ? (
+    <a class:list={classes} {...rest}>
+      <slot name="left-icon" />
+      <slot />
+      <slot name="right-icon" />
+    </a>
+  ) : (
+    <button class:list={classes} {...rest}>
+      <slot name="left-icon" />
+      <slot />
+      <slot name="right-icon" />
+    </button>
+  )
+}

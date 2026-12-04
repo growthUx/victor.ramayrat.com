@@ -1,0 +1,54 @@
+---
+// Fundations
+import Text from "@/components/fundations/elements/Text.astro";
+import Wrapper from "@/components/fundations/containers/Wrapper.astro";
+import { capabilities } from "@/data/site";
+---
+
+<section>
+  <Wrapper variant="standard" class="pb-24 md:pb-40">
+    <div class="grid grid-cols-4 gap-x-4 gap-y-6 md:grid-cols-12">
+      <Text
+        tag="p"
+        variant="textSM"
+        class="col-span-4 text-muted-foreground md:col-span-3"
+      >
+        (What I bring)
+      </Text>
+      <div class="col-span-4 md:col-span-9">
+        <Text tag="h2" variant="display2XL" class="max-w-5xl text-pretty lg:text-balance" data-split>
+          What changes when I own the marketing systems
+        </Text>
+        <Text tag="p" variant="textLG" class="mt-6 max-w-lg text-muted-foreground">
+          Each area comes from real work at enterprise teams, scale-ups, and
+          my own companies. Each one ends in a result the business can see.
+        </Text>
+      </div>
+    </div>
+    <ol class="mt-16 border-b border-border md:ml-[25%] md:mt-24">
+      {
+        capabilities.map((item, index) => (
+          <li class="grid grid-cols-4 gap-x-4 gap-y-3 border-t border-border py-6 md:grid-cols-9">
+            <div class="col-span-4 flex items-baseline gap-6 md:col-span-4">
+              <Text tag="span" variant="textSM" class="w-6 shrink-0 text-muted-foreground">
+                {String(index + 1).padStart(2, "0")}
+              </Text>
+              <Text tag="h3" variant="displaySM" class="text-pretty">
+                {item.title}
+              </Text>
+            </div>
+            <div class="col-span-4 md:col-span-5">
+              <Text tag="p" variant="textBase" class="text-muted-foreground">
+                {item.text}
+              </Text>
+              <p class="mt-4 text-sm">
+                <span class="text-muted-foreground">Result: </span>
+                {item.result}
+              </p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </Wrapper>
+</section>

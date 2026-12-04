@@ -1,0 +1,21 @@
+---
+// Fundations
+import { getCollection } from "astro:content";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Header from "@/components/work/Header.astro";
+import List from "@/components/work/List.astro";
+
+const projects = (await getCollection("work")).sort(
+  (a, b) => a.data.order - b.data.order
+);
+const client = projects.filter((project) => project.data.kind === "client");
+const own = projects.filter((project) => project.data.kind === "own");
+---
+
+<BaseLayout
+  pageTitle="Work"
+  description="Client programs and platforms that Victor Ramayrat builds and runs: AI search, HubSpot, community platforms, and open source."
+>
+  <Header client={client.length} own={own.length} />
+  <List client={client} own={own} />
+</BaseLayout>

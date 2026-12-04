@@ -1,0 +1,116 @@
+---
+// Fundations
+import type { CollectionEntry } from "astro:content";
+import Text from "@/components/fundations/elements/Text.astro";
+import ArrowRight from "@/components/fundations/icons/ArrowRight.astro";
+import Wrapper from "@/components/fundations/containers/Wrapper.astro";
+import { selectedSites } from "@/data/site";
+
+interface Props {
+  client: CollectionEntry<"work">[];
+  own: CollectionEntry<"work">[];
+}
+
+const { client, own } = Astro.props;
+const groups = [
+  { label: "Client work", projects: client },
+  { label: "My platforms", projects: own },
+];
+---
+
+<section>
+  <Wrapper variant="standard" class="flex flex-col gap-24 pb-24 md:pb-40">
+    {
+      groups.map((group) => (
+        <div class="grid grid-cols-4 gap-x-4 gap-y-4 md:grid-cols-12">
+          <Text
+            tag="h2"
+            variant="textSM"
+            class="col-span-4 text-muted-foreground md:col-span-3 md:pt-6"
+          >
+            ({group.label})
+          </Text>
+          <ul class="col-span-4 border-b border-border md:col-span-9">
+            {group.projects.map((project) => (
+              <li class="border-t border-border">
+                <a
+                  href={`/work/${project.id}`}
+                  class="group grid grid-cols-4 items-baseline gap-x-4 gap-y-2 py-6 md:grid-cols-9"
+                >
+                  <div class="col-span-4 md:col-span-4">
+                    <Text
+                      tag="h3"
+                      variant="displaySM"
+                      class="transition-transform duration-500 ease-out md:group-hover:translate-x-2"
+                    >
+                      {project.data.title}
+                    </Text>
+                    <Text tag="p" variant="textSM" class="mt-1 text-muted-foreground">
+                      {project.data.discipline}
+                      {project.data.period && ` / ${project.data.period}`}
+                    </Text>
+                  </div>
+                  <Text tag="p" variant="textSM" class="col-span-3 text-muted-foreground md:col-span-4">
+                    {project.data.summary}
+                  </Text>
+                  <span class="col-span-1 flex justify-end">
+                    <ArrowRight class="size-4 transition-transform duration-300 group-hover:translate-x-1" />
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+
+    <div class="grid grid-cols-4 gap-x-4 gap-y-4 md:grid-cols-12">
+      <Text
+        tag="h2"
+        variant="textSM"
+        class="col-span-4 text-muted-foreground md:col-span-3 md:pt-6"
+      >
+        (Selected sites)
+      </Text>
+      <div class="col-span-4 md:col-span-9">
+        <Text tag="p" variant="textBase" class="max-w-lg pb-6 text-muted-foreground">
+          A sample of the platforms and web properties I architected, built,
+          and operated. Each link opens in a new tab.
+        </Text>
+        <ul class="border-b border-border">
+          {
+            selectedSites.map((site) => (
+              <li class="border-t border-border">
+                <a
+                  href={site.url}
+                  target="_blank"
+                  rel="noopener"
+                  class="group grid grid-cols-4 items-baseline gap-x-4 gap-y-2 py-5 md:grid-cols-9"
+                >
+                  <div class="col-span-4 md:col-span-4">
+                    <Text
+                      tag="h3"
+                      variant="displaySM"
+                      class="transition-transform duration-500 ease-out md:group-hover:translate-x-2"
+                    >
+                      {site.name}
+                    </Text>
+                    <Text tag="p" variant="textSM" class="mt-1 text-muted-foreground">
+                      {site.host}
+                    </Text>
+                  </div>
+                  <Text tag="p" variant="textSM" class="col-span-3 text-muted-foreground md:col-span-4">
+                    {site.text}
+                  </Text>
+                  <span class="col-span-1 flex justify-end">
+                    <ArrowRight class="size-4 -rotate-45 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </Wrapper>
+</section>

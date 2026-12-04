@@ -1,2 +1,17 @@
+# build output
+dist/
+.astro/
+
+# dependencies
+node_modules/
+
+# logs
+npm-debug.log*
+
+# macOS
 .DS_Store
+
+# local files
 Archive.zip
+.env
+.env.production
