@@ -16,8 +16,8 @@ Victor Ramayrat is a founder and operator-builder. He describes himself as a web
 - 2025 to present: Marketing Systems Engineer, Pegasus Strategy Co.
 - 2019 to 2024: Senior Manager, Digital Experience, PwC (Products and Technology)
 - 2018 to 2019: Marketing Technology Innovation, Palo Alto Networks
-- 2017 to 2019: Marketing Engineer, Tradeshift (the CV lists Tradeshift as 2015 to 2016)
 - 2016 to 2017: Head of Growth, Redkix (acquired by Meta)
+- 2015 to 2016: Marketing Engineer, Tradeshift
 - 2009 to 2012: Founder, Socient digital agency for social good
 
 ## Services offered

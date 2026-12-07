@@ -4,6 +4,7 @@ import { ArrowUp, Link2 } from "lucide-react";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Message, Bubble, Marker, Typing } from "@/components/ui/message";
+import { TextShimmer } from "@/components/ui/text-shimmer";
 import { Markdown } from "@/lib/markdown";
 
 type Source = { title: string; url: string };
@@ -125,7 +126,7 @@ export function ChatDrawer({ container, endpoint, open, onOpenChange }: {
               </Bubble>
             </Message>
           ))}
-          {busy && status && <Marker>{status}…</Marker>}
+          {busy && status && <Marker><TextShimmer>{status + "…"}</TextShimmer></Marker>}
           {waiting && !status && <Typing />}
           {error && <p role="alert" className="font-mono text-[12px] text-red-700">{error}</p>}
         </div>

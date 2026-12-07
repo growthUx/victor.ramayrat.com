@@ -47,7 +47,7 @@ cd chat-ui && npm install && npm run build
 
 ## Set up Cloudflare
 
-Use the Cloudflare account that owns victor.ramayrat.com. Four accounts are connected to this session, so choose one on purpose.
+Use the Cloudflare account victor@marketgrowth.io (account ID `7ba24483701aad5568d7f9db0d81c3f7`). It is already set in `chat-worker/wrangler.jsonc`.
 
 1. **AI Gateway.** In the dashboard, create a gateway named `victor-chat`. Set a rate limit and a spend limit on it.
 2. **AI Search instance.** Create an instance named `victor-ramayrat` in the `default` namespace:
@@ -87,5 +87,7 @@ The chat says that the sites are the source of truth for prices.
 ## Known limits
 
 - No Turnstile check yet. The chat uses an origin check, a per-IP rate limit, the AI Gateway limits, and a 500-character message limit.
-- The CV lists Tradeshift as 2015 to 2016, and growthux.com lists it as 2017 to 2019. Fix one of them so that the chat gives one answer.
+- The chat says that Tradeshift was 2015 to 2016, as in the CV. growthux.com still shows 2017 to 2019. Update that page so the sites agree.
+- The drawer uses shadcn-style parts that I wrote. The Arc UI AI Chat block is a Pro item and its source needs a Pro token. `chat-ui/src/arc-respond.ts` is an adapter for that block: `<AiChat respond={agUiRespond(endpoint)} />`. The Worker needs no change if you switch.
+- Text shimmer is on the headline and on the "Searching sources" status. Both are CSS only. Both turn off when the visitor asks for reduced motion.
 - The drawer script is about 175 KB when compressed. It loads only after the first interaction with the Chat link.

@@ -33,8 +33,8 @@ body{font-family:"Newsreader","Times New Roman",Times,serif;color:var(--ink);-we
 .hero__img{position:absolute;right:0;bottom:0;z-index:-1;display:block;height:auto;width:var(--imgw)}
 @media (min-width:901px) and (max-width:1200px){.hero{--imgw:min(60vw,calc(98svh * 1.115))}}
 .hero__copy{align-self:center;justify-self:start;width:fit-content;padding:0 var(--padl);transform:translateY(10svh)}
-h1{font-size:var(--h1fs);line-height:1;letter-spacing:-.02em;font-weight:300;font-style:italic;white-space:nowrap}
-.q{margin-left:-.4em}
+h1{padding:0 .12em 0 .4em;margin:0 -.12em 0 -.4em;font-size:var(--h1fs);line-height:1;letter-spacing:-.02em;font-weight:300;font-style:italic;white-space:nowrap}
+.q{margin-left:0}
 .sp{display:inline-block;width:1.2em}
 .meta{margin-top:1.4rem;font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:clamp(.72rem,.9vw,.85rem);letter-spacing:.02em;line-height:1.6;color:var(--mute)}
 .meta{max-width:calc(var(--h1fs) * 10)}
@@ -52,6 +52,12 @@ h1{font-size:var(--h1fs);line-height:1;letter-spacing:-.02em;font-weight:300;fon
 .lnk:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
 button.lnk{font:inherit;letter-spacing:inherit;line-height:inherit;background:none;border:0;border-bottom:1px dotted currentColor;border-radius:0;padding:0 0 1px;margin:0;cursor:pointer;-webkit-appearance:none;appearance:none}
 @media (prefers-reduced-motion:reduce){.lnk__t,.lnk__a,.lnk__tip{transition:none}}
+/* Text shimmer: a light band sweeps across the headline, then rests. Off for reduced motion. */
+@keyframes shimmer{0%{background-position:100% 0}45%,100%{background-position:0 0}}
+@media (prefers-reduced-motion:no-preference){@supports ((-webkit-background-clip:text) or (background-clip:text)){
+h1{background-image:linear-gradient(100deg,var(--ink) 0%,var(--ink) 38%,#9b9b9b 50%,var(--ink) 62%,var(--ink) 100%);background-size:300% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:shimmer 5s ease-in-out 1s infinite}
+}}
+
 @media (max-width:900px) and (orientation:portrait){
   .hero{--padl:24px}
   .hero__img{width:min(150%,calc((100svh - 260px) * 1.115));right:auto;left:50%;transform:translateX(-50%)}

@@ -1,5 +1,5 @@
 /* No Tailwind preflight: this file loads on a page that has its own styles. */
-@layer theme, base, utilities;
+@layer theme, base, components, utilities;
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities);
 
@@ -41,4 +41,19 @@
 .vc-dot:nth-child(3) { animation-delay: .3s; }
 @media (prefers-reduced-motion: reduce) {
   .vc-sheet, .vc-overlay, .vc-dot { animation: none !important; }
+}
+
+/* Text shimmer (status text while the assistant works) */
+@keyframes vc-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@layer components {
+  #vchat-root .vc-shimmer { color: #666; }
+  @media (prefers-reduced-motion: no-preference) {
+    #vchat-root .vc-shimmer[data-active="true"] {
+      background-image: linear-gradient(100deg, #666 0%, #666 35%, #0b0b0b 50%, #666 65%, #666 100%);
+      background-size: 200% 100%;
+      -webkit-background-clip: text; background-clip: text;
+      -webkit-text-fill-color: transparent; color: transparent;
+      animation: vc-shimmer var(--vc-shimmer-duration, 1.8s) linear infinite;
+    }
+  }
 }

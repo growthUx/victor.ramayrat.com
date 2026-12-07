@@ -2,6 +2,8 @@
   // Chat backend for victor.ramayrat.com. Deploy with: npx wrangler deploy
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "victor-chat",
+  // Account: victor@marketgrowth.io
+  "account_id": "7ba24483701aad5568d7f9db0d81c3f7",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
 
