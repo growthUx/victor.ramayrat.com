@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Message, Bubble, Marker, Typing } from "@/components/ui/message";
 import { TextShimmer } from "@/components/ui/text-shimmer";
 import { Markdown } from "@/lib/markdown";
+import { withUtm } from "@/lib/utils";
 
 type Source = { title: string; url: string };
 type Row = { id: string; role: "user" | "assistant"; content: string; sources?: Source[] };
@@ -118,7 +119,7 @@ export function ChatDrawer({ container, endpoint, open, onOpenChange }: {
                 {r.role === "assistant" && r.sources && r.sources.length > 0 && !busy && (
                   <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
                     {r.sources.map((s) => (
-                      <a key={s.url} href={s.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-mono text-[11px] text-mute underline decoration-dotted underline-offset-4 hover:text-ink">
+                      <a key={s.url} href={withUtm(s.url)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-mono text-[11px] text-mute underline decoration-dotted underline-offset-4 hover:text-ink">
                         <Link2 className="size-3" aria-hidden="true" />{s.title}
                       </a>
                     ))}

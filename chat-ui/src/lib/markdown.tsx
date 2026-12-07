@@ -1,4 +1,5 @@
 import * as React from "react";
+import { withUtm } from "@/lib/utils";
 
 // Small Markdown renderer: paragraphs, lists, bold, italic, code, and http(s) links. No raw HTML.
 const inline = (text: string, key: string): React.ReactNode[] => {
@@ -11,7 +12,7 @@ const inline = (text: string, key: string): React.ReactNode[] => {
     if (t.startsWith("**")) out.push(<strong key={k}>{t.slice(2, -2)}</strong>);
     else if (t.startsWith("[")) {
       const [, label, href] = /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/.exec(t)!;
-      out.push(<a key={k} href={href} target="_blank" rel="noopener noreferrer" className="underline decoration-dotted underline-offset-4">{label}</a>);
+      out.push(<a key={k} href={withUtm(href)} target="_blank" rel="noopener noreferrer" className="underline decoration-dotted underline-offset-4">{label}</a>);
     } else if (t.startsWith("`")) out.push(<code key={k} className="rounded bg-wash px-1 font-mono text-[13px]">{t.slice(1, -1)}</code>);
     else out.push(<em key={k}>{t.slice(1, -1)}</em>);
     last = m.index + t.length;
