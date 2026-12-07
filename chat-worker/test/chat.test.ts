@@ -75,6 +75,8 @@ test("system prompt carries availability and rates", async () => {
   assert.match(sys, /\$90 to \$140 per hour/);
   assert.match(sys, /Nonprofit rates are discounted/);
   assert.match(sys, /excellent fit/);
+  assert.match(sys, /vertical SaaS space, using his own app framework, OpenAct/);
+  assert.match(sys, /A\/GEO Research and AgentledGTM\.com as a web publisher/);
 });
 
 test("falls back to the second model", async () => {
