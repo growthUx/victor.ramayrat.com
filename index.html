@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="chat-endpoint" content="https://victor-chat.marketgrowth.workers.dev/api/chat">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -28,14 +29,15 @@
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;background:var(--paper)}
 body{font-family:"Newsreader","Times New Roman",Times,serif;color:var(--ink);-webkit-font-smoothing:antialiased}
-.hero{--padl:clamp(24px,8vw,140px);--imgw:min(70vw,calc(98svh * 1.115));position:relative;min-height:100vh;min-height:100svh;display:grid;overflow:hidden;isolation:isolate;background:var(--paper)}
+.hero{--padl:clamp(24px,8vw,140px);--imgw:min(70vw,calc(98svh * 1.115));--h1fs:max(1.25rem,min(3.4rem,calc((100vw - 0.9 * var(--imgw) - var(--padl) - 16px) / 10)));position:relative;min-height:100vh;min-height:100svh;display:grid;overflow:hidden;isolation:isolate;background:var(--paper)}
 .hero__img{position:absolute;right:0;bottom:0;z-index:-1;display:block;height:auto;width:var(--imgw)}
 @media (min-width:901px) and (max-width:1200px){.hero{--imgw:min(60vw,calc(98svh * 1.115))}}
 .hero__copy{align-self:center;justify-self:start;width:fit-content;padding:0 var(--padl);transform:translateY(10svh)}
-h1{font-size:max(1.25rem,min(3.4rem,calc((100vw - 0.9 * var(--imgw) - var(--padl) - 16px) / 10)));line-height:1;letter-spacing:-.02em;font-weight:300;font-style:italic;white-space:nowrap}
-.q{margin-left:-.4em}
+h1{padding:0 .12em 0 .4em;margin:0 -.12em 0 -.4em;font-size:var(--h1fs);line-height:1;letter-spacing:-.02em;font-weight:300;font-style:italic;white-space:nowrap}
+.q{margin-left:0}
 .sp{display:inline-block;width:1.2em}
 .meta{margin-top:1.4rem;font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:clamp(.72rem,.9vw,.85rem);letter-spacing:.02em;line-height:1.6;color:var(--mute)}
+.meta{max-width:calc(var(--h1fs) * 10)}
 .meta .dot{margin:0 .6em;opacity:.6}
 .lnk{position:relative;display:inline-block;padding-bottom:1px;border-bottom:1px dotted currentColor;color:var(--ink);text-decoration:none}
 .lnk__t{display:inline-block;transition:opacity .28s ease,filter .28s ease}
@@ -48,12 +50,19 @@ h1{font-size:max(1.25rem,min(3.4rem,calc((100vw - 0.9 * var(--imgw) - var(--padl
 @media (hover:hover){.lnk:hover .lnk__tip{opacity:1;transform:translate(-50%,0)}}
 .lnk:focus-visible .lnk__tip{opacity:1;transform:translate(-50%,0)}
 .lnk:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+button.lnk{font:inherit;letter-spacing:inherit;line-height:inherit;background:none;border:0;border-bottom:1px dotted currentColor;border-radius:0;padding:0 0 1px;margin:0;cursor:pointer;-webkit-appearance:none;appearance:none}
 @media (prefers-reduced-motion:reduce){.lnk__t,.lnk__a,.lnk__tip{transition:none}}
+/* Text shimmer: a light band sweeps across the headline, then rests. Off for reduced motion. */
+@keyframes shimmer{0%{background-position:100% 0}45%,100%{background-position:0 0}}
+@media (prefers-reduced-motion:no-preference){@supports ((-webkit-background-clip:text) or (background-clip:text)){
+h1{background-image:linear-gradient(100deg,var(--ink) 0%,var(--ink) 38%,#9b9b9b 50%,var(--ink) 62%,var(--ink) 100%);background-size:300% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:shimmer 5s ease-in-out 1s infinite}
+}}
+
 @media (max-width:900px) and (orientation:portrait){
   .hero{--padl:24px}
   .hero__img{width:min(150%,calc((100svh - 260px) * 1.115));right:auto;left:50%;transform:translateX(-50%)}
   .hero__copy{align-self:start;width:auto;padding:max(13vh,64px) 24px 0;transform:none}
-  h1{font-size:max(1.25rem,min(4rem,calc((100vw - 48px) / 10)))}
+  .hero{--h1fs:max(1.25rem,min(4rem,calc((100vw - 48px) / 10)))}
 }
 </style>
 <script type="application/ld+json">
@@ -566,8 +575,27 @@ h1{font-size:max(1.25rem,min(3.4rem,calc((100vw - 0.9 * var(--imgw) - var(--padl
   <img class="hero__img" src="/assets/victor-hero-light.png" alt="Stipple portrait of Victor Ramayrat, smiling, in a blazer and open collar shirt" fetchpriority="high">
   <div class="hero__copy">
     <h1><span class="q">“</span>Engineer the remarkable.”</h1>
-    <p class="meta">Victor Ramayrat<span class="sp"></span><a class="lnk" href="/victor-ramayrat-cv.pdf?v=2026-11-16" target="_blank" rel="noopener noreferrer" aria-label="Download CV (opens in a new tab)"><span class="lnk__t">CV</span><span class="lnk__tip" aria-hidden="true">Download CV</span><span class="lnk__a" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a><span class="dot" aria-hidden="true">·</span><a class="lnk" href="https://x.com/growthux" target="_blank" rel="noopener noreferrer" aria-label="Follow on X (opens in a new tab)"><span class="lnk__t">X</span><span class="lnk__tip" aria-hidden="true">Follow on X</span><span class="lnk__a" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a><span class="dot" aria-hidden="true">·</span><a class="lnk" href="https://linkedin.com/in/victorramayrat" target="_blank" rel="noopener noreferrer" aria-label="Connect on LinkedIn (opens in a new tab)"><span class="lnk__t">LinkedIn</span><span class="lnk__tip" aria-hidden="true">Connect on LinkedIn</span><span class="lnk__a" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a></p>
+    <p class="meta">Victor Ramayrat<span class="sp"></span><a class="lnk" href="/victor-ramayrat-cv.pdf?v=2026-11-16" target="_blank" rel="noopener noreferrer" aria-label="Download CV (opens in a new tab)"><span class="lnk__t">CV</span><span class="lnk__tip" aria-hidden="true">Download CV</span><span class="lnk__a" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a><span class="dot" aria-hidden="true">·</span><a class="lnk" href="https://x.com/growthux" target="_blank" rel="noopener noreferrer" aria-label="Follow on X (opens in a new tab)"><span class="lnk__t">X</span><span class="lnk__tip" aria-hidden="true">Follow on X</span><span class="lnk__a" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a><span class="dot" aria-hidden="true">·</span><a class="lnk" href="https://linkedin.com/in/victorramayrat" target="_blank" rel="noopener noreferrer" aria-label="Connect on LinkedIn (opens in a new tab)"><span class="lnk__t">LinkedIn</span><span class="lnk__tip" aria-hidden="true">Connect on LinkedIn</span><span class="lnk__a" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a><span class="dot" aria-hidden="true">·</span><button class="lnk" type="button" data-chat-trigger aria-haspopup="dialog" aria-expanded="false" aria-label="Chat: ask AI about Victor"><span class="lnk__t">Chat</span><span class="lnk__tip" aria-hidden="true">Ask AI about Victor</span><span class="lnk__a" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></span></button></p>
   </div>
 </main>
+<script>
+(function(){
+  var V="2026-12-07",b=document.querySelector("[data-chat-trigger]"),state=0;
+  if(!b)return;
+  function load(){
+    if(state)return;state=1;
+    var l=document.createElement("link");l.rel="stylesheet";l.href="/assets/chat/chat.css?v="+V;document.head.appendChild(l);
+    var s=document.createElement("script");s.src="/assets/chat/chat.js?v="+V;
+    s.onerror=function(){state=0;window.__vchatWantsOpen=false;l.remove();s.remove()};
+    document.body.appendChild(s);
+  }
+  b.addEventListener("pointerenter",load,{once:true});
+  b.addEventListener("focus",load,{once:true});
+  b.addEventListener("click",function(){
+    if(window.VictorChat){window.VictorChat.open();return}
+    window.__vchatWantsOpen=true;load();
+  });
+})();
+</script>
 </body>
 </html>
