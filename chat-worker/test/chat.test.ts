@@ -275,3 +275,20 @@ test("admin ingest creates the instance when it is missing", async () => {
   assert.equal((await res.json()).created, true);
   assert.equal(log.created, 1);
 });
+
+test("sources with no useful link show no chip", async () => {
+  const { env } = makeEnv();
+  env.AI_SEARCH.get = () => ({
+    async search() {
+      return { chunks: [
+        { text: "a", item: { key: "02-victor-llms-txt.md" } },
+        { text: "b", item: { key: "03-growthux.md" } },
+        { text: "c", item: { key: "11-availability-and-rates.md" } },
+        { text: "d", item: { key: "01-cv.md" } },
+      ] };
+    },
+  });
+  const ev = await events(await handleChat(req({ messages: [{ role: "user", content: "What does Victor do?" }] }), env));
+  const sources = ev.find((e) => e.type === "CUSTOM").value;
+  assert.deepEqual(sources.map((s: any) => s.title), ["Victor's CV"]);
+});
