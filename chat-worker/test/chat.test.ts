@@ -119,3 +119,78 @@ test("cleanMessages drops tool and system messages and keeps a user turn last", 
   assert.deepEqual(out, [{ role: "user", content: "a" }, { role: "assistant", content: "b" }, { role: "user", content: "c" }]);
   assert.equal(cleanMessages([{ role: "assistant", content: "x" }]), null);
 });
+
+// ---- booking flow ----
+import { bookingStep, buildRawEmail, REPLIES, isTrigger } from "../src/booking.ts";
+
+const u = (content: string) => ({ role: "user" as const, content });
+const a = (content: string) => ({ role: "assistant" as const, content });
+
+test("booking trigger matches booking requests only", () => {
+  assert.ok(isTrigger("Book a meeting"));
+  assert.ok(isTrigger("I want to schedule a call with Victor"));
+  assert.ok(isTrigger("how do I get in touch"));
+  assert.ok(!isTrigger("Is Victor available for hire?"));
+  assert.ok(!isTrigger("What are Victor's rates?"));
+});
+
+test("booking flow asks for name, email, then purpose, then submits", () => {
+  assert.deepEqual(bookingStep([u("Book a meeting")]), { action: "reply", text: REPLIES.askName });
+  const s1 = bookingStep([u("Book a meeting"), a("x"), u("Ada Lovelace")]);
+  assert.deepEqual(s1, { action: "reply", text: REPLIES.askEmail("Ada") });
+  const s2 = bookingStep([u("Book a meeting"), a("x"), u("Ada Lovelace"), a("x"), u("ada@example.com")]);
+  assert.deepEqual(s2, { action: "reply", text: REPLIES.askPurpose });
+  const s3 = bookingStep([u("Book a meeting"), a("x"), u("Ada Lovelace"), a("x"), u("ada@example.com"), a("x"), u("Talk about AI search work")]);
+  assert.deepEqual(s3, { action: "submit", data: { name: "Ada Lovelace", email: "ada@example.com", purpose: "Talk about AI search work" } });
+});
+
+test("booking flow re-asks for a bad email and a question in place of a name", () => {
+  assert.deepEqual(
+    bookingStep([u("Book a meeting"), a("x"), u("Ada"), a("x"), u("not an email")]),
+    { action: "reply", text: REPLIES.askEmailAgain },
+  );
+  assert.deepEqual(
+    bookingStep([u("Book a meeting"), a("x"), u("What are the rates?")]),
+    { action: "reply", text: REPLIES.askNameAgain },
+  );
+});
+
+test("booking flow can be canceled and ends after the submit", () => {
+  assert.deepEqual(bookingStep([u("Book a meeting"), a("x"), u("cancel")]), { action: "reply", text: REPLIES.cancelled });
+  const done = [u("Book a meeting"), a("x"), u("Ada"), a("x"), u("ada@example.com"), a("x"), u("Talk about AI search"), a("Thank you"), u("Where does Victor work?")];
+  assert.deepEqual(bookingStep(done), { action: "none" });
+  assert.deepEqual(bookingStep([u("Book a meeting"), a("x"), u("cancel"), a("x"), u("Hello")]), { action: "none" });
+});
+
+test("handleChat sends the booking email and confirms", async () => {
+  const sent: any[] = [];
+  const { env } = makeEnv({
+    EMAIL: { send: async (m: any) => { sent.push(m); } },
+    BOOKING_FROM: "chat@marketgrowth.io",
+    BOOKING_TO: "victor@marketgrowth.io",
+  });
+  const deps = { makeMessage: async (from: string, to: string, raw: string) => ({ from, to, raw }) };
+  const messages = [u("Book a meeting"), a("x"), u("Ada Lovelace"), a("x"), u("ada@example.com"), a("x"), u("Talk about AI search work")];
+  const ev = await events(await handleChat(req({ messages }), env, deps));
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].to, "victor@marketgrowth.io");
+  assert.match(sent[0].raw, /Reply-To: ada@example\.com/);
+  assert.match(sent[0].raw, /Subject: Meeting request from Ada Lovelace/);
+  const text = ev.filter((e) => e.type === "TEXT_MESSAGE_CONTENT").map((e) => e.delta).join("");
+  assert.equal(text, REPLIES.done("Ada", "ada@example.com"));
+  assert.equal(ev.at(-1).type, "RUN_FINISHED");
+});
+
+test("handleChat tells the visitor when the email cannot be sent", async () => {
+  const { env } = makeEnv({ EMAIL: { send: async () => { throw new Error("no"); } }, BOOKING_FROM: "a@b.co", BOOKING_TO: "c@d.co" });
+  const deps = { makeMessage: async () => ({}) };
+  const messages = [u("Book a meeting"), a("x"), u("Ada"), a("x"), u("ada@example.com"), a("x"), u("Talk about AI search work")];
+  const ev = await events(await handleChat(req({ messages }), env, deps));
+  assert.equal(ev.filter((e) => e.type === "TEXT_MESSAGE_CONTENT").map((e) => e.delta).join(""), REPLIES.failed);
+});
+
+test("booking email cannot gain extra headers", () => {
+  const raw = buildRawEmail({ from: "chat@marketgrowth.io", to: "victor@marketgrowth.io", data: { name: "Eve\r\nBcc: x@y.z", email: "eve@example.com", purpose: "hello there" } });
+  const head = raw.split("\r\n\r\n")[0];
+  assert.ok(!/^Bcc:/mi.test(head));
+});

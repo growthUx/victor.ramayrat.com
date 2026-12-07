@@ -37,5 +37,4 @@ Claude, OpenAI, WordPress, Gradual, React and Next.js, Contentful, Sanity, Segme
 
 ## Contact
 - LinkedIn: https://linkedin.com/in/victorramayrat
-- Book a 30-minute intro: https://meetings.hubspot.com/victor-ramayrat
 - The contact form on growthux.com lets visitors pick an interest: hiring through Orbytt, building with Socient, hiring as a Marketing Systems Engineer, advisory or co-build, or just saying hi.

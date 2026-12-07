@@ -1,5 +1,6 @@
 import { SYSTEM_PROMPT, buildContext } from "./prompt.ts";
 import { SOURCES } from "./sources.ts";
+import { bookingStep, buildRawEmail, REPLIES, type BookingData } from "./booking.ts";
 
 export interface Env {
   AI: { run(model: string, input: unknown, options?: unknown): Promise<any> };
@@ -11,6 +12,31 @@ export interface Env {
   MODEL_PRIMARY: string;
   MODEL_FALLBACK?: string;
   ALLOWED_ORIGINS: string;
+  EMAIL?: { send(message: unknown): Promise<void> };
+  BOOKING_FROM?: string;
+  BOOKING_TO?: string;
+}
+
+export type Deps = { makeMessage: (from: string, to: string, raw: string) => Promise<unknown> };
+
+const defaultDeps: Deps = {
+  async makeMessage(from, to, raw) {
+    const spec = "cloudflare:email"; // only exists inside the Workers runtime
+    const { EmailMessage } = await import(spec);
+    return new EmailMessage(from, to, raw);
+  },
+};
+
+async function sendBooking(env: Env, data: BookingData, deps: Deps): Promise<boolean> {
+  const from = env.BOOKING_FROM, to = env.BOOKING_TO;
+  if (!env.EMAIL || !from || !to) return false;
+  try {
+    await env.EMAIL.send(await deps.makeMessage(from, to, buildRawEmail({ from, to, data })));
+    return true;
+  } catch (e) {
+    console.error("booking email failed", e);
+    return false;
+  }
 }
 
 const MAX_MESSAGES = 12;
@@ -125,7 +151,7 @@ async function generate(env: Env, messages: unknown[]): Promise<AsyncGenerator<s
   throw lastErr ?? new Error("no model available");
 }
 
-export async function handleChat(request: Request, env: Env): Promise<Response> {
+export async function handleChat(request: Request, env: Env, deps: Deps = defaultDeps): Promise<Response> {
   const origin = request.headers.get("origin");
   const url = new URL(request.url);
 
@@ -164,6 +190,23 @@ export async function handleChat(request: Request, env: Env): Promise<Response> 
   const run = async () => {
     try {
       await send({ type: "RUN_STARTED", threadId, runId });
+
+      // Booking flow: the Worker asks for name, email, and purpose, then emails Victor.
+      const booking = bookingStep(messages);
+      if (booking.action !== "none") {
+        let text: string;
+        if (booking.action === "reply") text = booking.text;
+        else {
+          const ok = await sendBooking(env, booking.data, deps);
+          text = ok ? REPLIES.done(booking.data.name.split(/\s+/)[0], booking.data.email) : REPLIES.failed;
+        }
+        await send({ type: "TEXT_MESSAGE_START", messageId, role: "assistant" });
+        await send({ type: "TEXT_MESSAGE_CONTENT", messageId, delta: text });
+        await send({ type: "TEXT_MESSAGE_END", messageId });
+        await send({ type: "RUN_FINISHED", threadId, runId });
+        return;
+      }
+
       await send({ type: "STEP_STARTED", stepName: "Searching sources" });
 
       // Retrieval: use the last few turns so follow-up questions keep their topic.

@@ -15,6 +15,7 @@ const SUGGESTIONS = [
   "Is Victor available for hire?",
   "What are Victor's rates?",
   "Which sites does Victor run?",
+  "Book a meeting",
 ];
 
 const MAX_CHARS = 500;

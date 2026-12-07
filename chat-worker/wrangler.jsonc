@@ -20,7 +20,16 @@
     { "name": "RATE_LIMITER", "namespace_id": "4101", "simple": { "limit": 12, "period": 60 } }
   ],
 
+  // Meeting requests from the chat are emailed to BOOKING_TO.
+  // BOOKING_TO must be a verified destination address in Email Routing.
+  // BOOKING_FROM must be an address on a domain with Email Routing enabled.
+  "send_email": [
+    { "name": "EMAIL", "destination_address": "victor@marketgrowth.io" }
+  ],
+
   "vars": {
+    "BOOKING_FROM": "chat@marketgrowth.io",
+    "BOOKING_TO": "victor@marketgrowth.io",
     "CHAT_ENABLED": "true",
     "AI_SEARCH_INSTANCE": "victor-ramayrat",
     "AI_GATEWAY_ID": "victor-chat",

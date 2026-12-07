@@ -9,6 +9,6 @@ export const SOURCES: Record<string, { title: string; url: string }> = {
   "07-directcarehq.md": { title: "DirectCare", url: "https://directcarehq.com" },
   "08-socient.md": { title: "Socient", url: "https://socient.net" },
   "09-localaipresence.md": { title: "Local AI Presence", url: "https://localaipresence.com" },
-  "11-availability-and-rates.md": { title: "Work with Victor", url: "https://meetings.hubspot.com/victor-ramayrat" },
+  "11-availability-and-rates.md": { title: "Work with Victor", url: "https://victor.ramayrat.com/" },
   "10-freightsolv.md": { title: "FreightSolv", url: "https://freightsolv.com" },
 };

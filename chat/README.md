@@ -91,3 +91,14 @@ The chat says that the sites are the source of truth for prices.
 - The drawer uses shadcn-style parts that I wrote. The Arc UI AI Chat block is a Pro item and its source needs a Pro token. `chat-ui/src/arc-respond.ts` is an adapter for that block: `<AiChat respond={agUiRespond(endpoint)} />`. The Worker needs no change if you switch.
 - Text shimmer is on the headline and on the "Searching sources" status. Both are CSS only. Both turn off when the visitor asks for reduced motion.
 - The drawer script is about 175 KB when compressed. It loads only after the first interaction with the Chat link.
+
+
+## Booking requests
+
+When a visitor asks to book a meeting (or taps "Book a meeting"), the Worker runs a fixed flow. It does not use the model. It asks for a name, an email address, and the purpose. It then emails Victor.
+
+- Code: `chat-worker/src/booking.ts`. The state comes from the message history, so the Worker keeps no data.
+- Email: the `send_email` binding `EMAIL` sends from `BOOKING_FROM` to `BOOKING_TO` (see `wrangler.jsonc`). The visitor's address is in the `Reply-To` header.
+- If the email cannot be sent, the chat tells the visitor to write to victor@ramayrat.com.
+- Setup: the sender domain needs Email Routing (or Email Sending) enabled in Cloudflare. `BOOKING_TO` must be a verified destination address.
+- No request is stored. The email is the only record.
