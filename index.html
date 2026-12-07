@@ -24,19 +24,15 @@
 <style>
 @font-face{font-family:"Newsreader";font-weight:300;font-style:italic;font-display:swap;src:url(/assets/newsreader-latin-300-italic.woff2) format("woff2")}
 @font-face{font-family:"JetBrains Mono";font-weight:400;font-style:normal;font-display:swap;src:url(/assets/jetbrains-mono-latin-400-normal.woff2) format("woff2")}
-@font-face{font-family:"Newsreader";font-weight:700;font-style:normal;font-display:swap;src:url(/assets/newsreader-latin-700-normal.woff2) format("woff2")}
 :root{--ink:#0b0b0b;--mute:#666;--paper:#fff}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;background:var(--paper)}
 body{font-family:"Newsreader","Times New Roman",Times,serif;color:var(--ink);-webkit-font-smoothing:antialiased}
-.hero{position:relative;min-height:100vh;min-height:100svh;display:grid;overflow:hidden;isolation:isolate;background:var(--paper)}
-.hero__img{position:absolute;right:0;bottom:0;z-index:-1;display:block;height:auto;width:min(70vw,calc(98svh * 1.115))}
-@media (min-width:901px) and (max-width:1200px){.hero__img{width:min(60vw,calc(98svh * 1.115))}}
-.hero__copy{align-self:end;justify-self:start;width:fit-content;padding:0 clamp(24px,8vw,140px) max(9vh,56px)}
-h1{font-size:clamp(2rem,3.3vw,3.4rem);line-height:1;letter-spacing:-.02em;font-weight:300;text-wrap:balance}
-h1 b,h1 i{display:block}
-h1 b{font-weight:700}
-h1 i{font-style:italic;font-weight:300}
+.hero{--padl:clamp(24px,8vw,140px);--imgw:min(70vw,calc(98svh * 1.115));position:relative;min-height:100vh;min-height:100svh;display:grid;overflow:hidden;isolation:isolate;background:var(--paper)}
+.hero__img{position:absolute;right:0;bottom:0;z-index:-1;display:block;height:auto;width:var(--imgw)}
+@media (min-width:901px) and (max-width:1200px){.hero{--imgw:min(60vw,calc(98svh * 1.115))}}
+.hero__copy{align-self:center;justify-self:start;width:fit-content;padding:0 var(--padl);transform:translateY(10svh)}
+h1{font-size:max(1.25rem,min(3.4rem,calc((100vw - 0.9 * var(--imgw) - var(--padl) - 16px) / 9.4)));line-height:1;letter-spacing:-.02em;font-weight:300;font-style:italic;white-space:nowrap}
 .meta{margin-top:1.4rem;font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:clamp(.72rem,.9vw,.85rem);letter-spacing:.02em;line-height:1.6;color:var(--mute)}
 .meta .dot{margin:0 .6em;opacity:.6}
 .lnk{position:relative;display:inline-block;padding-bottom:1px;border-bottom:1px dotted currentColor;color:var(--ink);text-decoration:none}
@@ -51,14 +47,11 @@ h1 i{font-style:italic;font-weight:300}
 .lnk:focus-visible .lnk__tip{opacity:1;transform:translate(-50%,0)}
 .lnk:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
 @media (prefers-reduced-motion:reduce){.lnk__t,.lnk__a,.lnk__tip{transition:none}}
-@media (max-width:900px){
+@media (max-width:900px) and (orientation:portrait){
+  .hero{--padl:24px}
   .hero__img{width:min(150%,calc((100svh - 260px) * 1.115));right:auto;left:50%;transform:translateX(-50%)}
-  .hero__copy{align-self:start;padding:max(13vh,64px) 24px 0;width:auto}
-  h1{font-size:clamp(2.2rem,9vw,3.4rem)}
-  h1 b,h1 i{display:inline}
-}
-@media (min-width:901px){
-  .hero__copy{align-self:center;padding-bottom:0;transform:translateY(10svh)}
+  .hero__copy{align-self:start;width:auto;padding:max(13vh,64px) 24px 0;transform:none}
+  h1{font-size:max(1.25rem,min(4rem,calc((100vw - 48px) / 9.4)))}
 }
 </style>
 <script type="application/ld+json">
@@ -570,7 +563,7 @@ h1 i{font-style:italic;font-weight:300}
 <main class="hero">
   <img class="hero__img" src="/assets/victor-hero-light.png" alt="Stipple portrait of Victor Ramayrat, smiling, in a blazer and open collar shirt" fetchpriority="high">
   <div class="hero__copy">
-    <h1><b>Engineer</b> <i>the remarkable.</i></h1>
+    <h1>Engineer the remarkable.</h1>
     <p class="meta">Marketing Engineer<span class="dot" aria-hidden="true">·</span><a class="lnk" href="/victor-ramayrat-cv.pdf?v=2026-11-16" target="_blank" rel="noopener noreferrer" aria-label="Download CV (opens in a new tab)"><span class="lnk__t">CV</span><span class="lnk__tip" aria-hidden="true">Download CV</span><span class="lnk__a" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a><span class="dot" aria-hidden="true">·</span><a class="lnk" href="https://x.com/growthux" target="_blank" rel="noopener noreferrer" aria-label="Follow on X (opens in a new tab)"><span class="lnk__t">X</span><span class="lnk__tip" aria-hidden="true">Follow on X</span><span class="lnk__a" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a><span class="dot" aria-hidden="true">·</span><a class="lnk" href="https://linkedin.com/in/victorramayrat" target="_blank" rel="noopener noreferrer" aria-label="Connect on LinkedIn (opens in a new tab)"><span class="lnk__t">LinkedIn</span><span class="lnk__tip" aria-hidden="true">Connect on LinkedIn</span><span class="lnk__a" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a></p>
   </div>
 </main>
