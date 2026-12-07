@@ -582,6 +582,7 @@ h1{background-image:linear-gradient(100deg,var(--ink) 0%,var(--ink) 38%,#9b9b9b 
 (function(){
   var V="2026-12-07",b=document.querySelector("[data-chat-trigger]"),state=0;
   if(!b)return;
+  if(/\.pages\.dev$/.test(location.hostname)){var m=document.querySelector('meta[name="chat-endpoint"]');if(m)m.content="https://victor-chat.marketgrowth.workers.dev/api/chat";}
   function load(){
     if(state)return;state=1;
     var l=document.createElement("link");l.rel="stylesheet";l.href="/assets/chat/chat.css?v="+V;document.head.appendChild(l);
