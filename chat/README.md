@@ -91,3 +91,31 @@ The chat says that the sites are the source of truth for prices.
 - The drawer uses shadcn-style parts that I wrote. The Arc UI AI Chat block is a Pro item and its source needs a Pro token. `chat-ui/src/arc-respond.ts` is an adapter for that block: `<AiChat respond={agUiRespond(endpoint)} />`. The Worker needs no change if you switch.
 - Text shimmer is on the headline and on the "Searching sources" status. Both are CSS only. Both turn off when the visitor asks for reduced motion.
 - The drawer script is about 175 KB when compressed. It loads only after the first interaction with the Chat link.
+
+
+## Booking requests
+
+When a visitor asks to book a meeting (or taps "Book a meeting"), the Worker runs a fixed flow. It does not use the model. It asks for a name, an email address, and the purpose. It then emails Victor.
+
+- Code: `chat-worker/src/booking.ts`. The state comes from the message history, so the Worker keeps no data.
+- Email: the Worker calls the Resend API (`https://api.resend.com/emails`). The sender is `BOOKING_FROM` and the recipient is `BOOKING_TO` (see `wrangler.jsonc`). The visitor's address is in `reply_to`.
+- Setup: create a Resend API key. Store it with `npx wrangler secret put RESEND_API_KEY`. For a custom sender, verify the domain in Resend and set `BOOKING_FROM` to an address on it. Until then, `onboarding@resend.dev` works only for mail to the email address of your Resend account.
+- If the email cannot be sent, the chat tells the visitor to write to victor@ramayrat.com.
+- No request is stored. The email is the only record.
+
+
+## Load the knowledge files without an API token
+
+The Worker can load the files in `chat/knowledge/` into AI Search with its own binding. This needs no Cloudflare API token.
+
+```
+cd chat-worker
+npx wrangler secret put INGEST_KEY        # use a long random string, for example from: openssl rand -hex 24
+npx wrangler deploy
+curl -X POST https://victor-chat.marketgrowth.workers.dev/api/admin/ingest -H "x-ingest-key: <the same string>"
+```
+
+- Route: `POST /api/admin/ingest`. It is off when `INGEST_KEY` is not set. Without the right key it returns 401.
+- It creates the `victor-ramayrat` instance if it is missing. For each file, it deletes the old item with the same key, then uploads the new text.
+- Run the `curl` again after any change to a file in `chat/knowledge/`, and after `wrangler deploy`, because the files are bundled into the Worker.
+- `chat/scripts/ingest.mjs` does the same job from your computer, but needs `CF_API_TOKEN`.

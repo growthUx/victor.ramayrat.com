@@ -21,9 +21,17 @@ function search(q: string) {
     .map((x) => ({ text: x.c.text, item: { key: x.c.key }, score: x.score }));
 }
 
+const realFetch = globalThis.fetch;
+globalThis.fetch = (async (u: any, init: any) => {
+  if (String(u).startsWith("https://api.resend.com")) { console.log("MOCK EMAIL", init.body); return new Response("{}", { status: 200 }); }
+  return realFetch(u, init);
+}) as any;
+
 const env: any = {
   CHAT_ENABLED: "true", AI_SEARCH_INSTANCE: "mock", AI_GATEWAY_ID: "mock", MODEL_PRIMARY: "mock",
   ALLOWED_ORIGINS: "http://localhost:*,http://127.0.0.1:*",
+  RESEND_API_KEY: "mock",
+  BOOKING_FROM: "chat@example.test", BOOKING_TO: "victor@example.test",
   AI_SEARCH: { get: () => ({ search: async (req: any) => ({ chunks: search(req.messages.at(-1).content) }) }) },
   AI: {
     async run(_m: string, input: any) {
