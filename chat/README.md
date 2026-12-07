@@ -66,7 +66,7 @@ Use the Cloudflare account victor@marketgrowth.io (account ID `7ba24483701aad556
    ```jsonc
    "routes": [{ "pattern": "victor.ramayrat.com/api/chat*", "zone_name": "ramayrat.com" }]
    ```
-   For a branch preview on `*.pages.dev`, there is no route. Instead, set the `chat-endpoint` meta tag in `index.html` to the `workers.dev` URL of the Worker, for example `https://victor-chat.<your-subdomain>.workers.dev/api/chat`. The Worker already allows `*.pages.dev` origins.
+   The `chat-endpoint` meta tag in `index.html` points to the `workers.dev` URL of the Worker. This works on the live site and on `*.pages.dev` previews, because the Worker allows both origins. A custom route (`victor.ramayrat.com/api/chat*`) is optional. If you add it, set the meta tag back to `/api/chat`.
 5. **Test.** Open the branch preview, click "Chat", and ask the 4 starter questions.
 
 ## Settings (in `chat-worker/wrangler.jsonc`)
