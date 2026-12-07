@@ -80,7 +80,7 @@ test("system prompt carries availability and rates", async () => {
 
 test("falls back to the second model", async () => {
   const { env, calls } = makeEnv({ MODEL_PRIMARY: "bad" });
-  const ev = await events(await handleChat(req({ messages: [{ role: "user", content: "hi" }] }), env));
+  const ev = await events(await handleChat(req({ messages: [{ role: "user", content: "Where does Victor work?" }] }), env));
   assert.equal(ev.at(-1).type, "RUN_FINISHED");
   assert.deepEqual(calls.ai.map((c: any) => c.model), ["bad", "fallback"]);
 });
@@ -94,7 +94,7 @@ test("returns RUN_ERROR when all models fail", async () => {
 test("still answers when search fails", async () => {
   const { env } = makeEnv();
   env.AI_SEARCH = { get: () => ({ search: async () => { throw new Error("down"); } }) };
-  const ev = await events(await handleChat(req({ messages: [{ role: "user", content: "hi" }] }), env));
+  const ev = await events(await handleChat(req({ messages: [{ role: "user", content: "Where does Victor work?" }] }), env));
   assert.equal(ev.at(-1).type, "RUN_FINISHED");
   assert.deepEqual(ev.find((e) => e.type === "CUSTOM").value, []);
 });
@@ -288,7 +288,25 @@ test("sources with no useful link show no chip", async () => {
       ] };
     },
   });
-  const ev = await events(await handleChat(req({ messages: [{ role: "user", content: "What does Victor do?" }] }), env));
+  const ev = await events(await handleChat(req({ messages: [{ role: "user", content: "Where does Victor work?" }] }), env));
   const sources = ev.find((e) => e.type === "CUSTOM").value;
   assert.deepEqual(sources.map((s: any) => s.title), ["Victor's CV"]);
+});
+
+import { isOverviewQuestion, DEFAULT_SOURCES } from "../src/sources.ts";
+
+test("general questions are detected, specific ones are not", () => {
+  for (const q of ["Hello", "hi there", "Hey!", "What does Victor do?", "Who is Victor Ramayrat?", "Tell me about Victor"])
+    assert.ok(isOverviewQuestion(q), q);
+  for (const q of ["What are Victor's rates?", "Where did Victor work in 2016?", "Which sites does Victor run?", "Book a meeting", "Highly rated AEO agencies?"])
+    assert.ok(!isOverviewQuestion(q), q);
+});
+
+test("general questions show the fixed links, specific ones show the sources used", async () => {
+  const { env } = makeEnv();
+  const links = async (q: string) =>
+    (await events(await handleChat(req({ messages: [{ role: "user", content: q }] }), env))).find((e) => e.type === "CUSTOM").value;
+  assert.deepEqual((await links("Hello")).map((s: any) => s.title), ["Victor's CV", "OpenAct", "A/GEO Research", "AgentLedGTM", "Orbytt", "GTM Matters"]);
+  assert.deepEqual(await links("What does Victor do?"), DEFAULT_SOURCES);
+  assert.deepEqual((await links("Where does Victor work?")).map((s: any) => s.title), ["Victor's CV"]);
 });

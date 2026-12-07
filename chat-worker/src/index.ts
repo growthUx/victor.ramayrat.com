@@ -1,5 +1,5 @@
 import { SYSTEM_PROMPT, buildContext } from "./prompt.ts";
-import { SOURCES } from "./sources.ts";
+import { SOURCES, DEFAULT_SOURCES, isOverviewQuestion } from "./sources.ts";
 import { bookingStep, buildBookingEmail, REPLIES, type BookingData } from "./booking.ts";
 
 export interface Env {
@@ -225,7 +225,9 @@ export async function handleChat(request: Request, env: Env): Promise<Response> 
       const seen = new Map<string, { title: string; url: string }>();
       for (const c of chunks) if (c.url && !seen.has(c.url)) seen.set(c.url, { title: c.title, url: c.url });
       await send({ type: "STEP_FINISHED", stepName: "Searching sources" });
-      await send({ type: "CUSTOM", name: "sources", value: [...seen.values()] });
+      // General questions get a fixed set of links. Other questions get the sources that were used.
+      const lastUser = messages[messages.length - 1].content;
+      await send({ type: "CUSTOM", name: "sources", value: isOverviewQuestion(lastUser) ? DEFAULT_SOURCES : [...seen.values()] });
 
       const prompt = [
         { role: "system", content: `${SYSTEM_PROMPT}\n\n${buildContext(chunks)}` },
