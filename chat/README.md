@@ -102,3 +102,20 @@ When a visitor asks to book a meeting (or taps "Book a meeting"), the Worker run
 - Setup: create a Resend API key. Store it with `npx wrangler secret put RESEND_API_KEY`. For a custom sender, verify the domain in Resend and set `BOOKING_FROM` to an address on it. Until then, `onboarding@resend.dev` works only for mail to the email address of your Resend account.
 - If the email cannot be sent, the chat tells the visitor to write to victor@ramayrat.com.
 - No request is stored. The email is the only record.
+
+
+## Load the knowledge files without an API token
+
+The Worker can load the files in `chat/knowledge/` into AI Search with its own binding. This needs no Cloudflare API token.
+
+```
+cd chat-worker
+npx wrangler secret put INGEST_KEY        # use a long random string, for example from: openssl rand -hex 24
+npx wrangler deploy
+curl -X POST https://victor-chat.marketgrowth.workers.dev/api/admin/ingest -H "x-ingest-key: <the same string>"
+```
+
+- Route: `POST /api/admin/ingest`. It is off when `INGEST_KEY` is not set. Without the right key it returns 401.
+- It creates the `victor-ramayrat` instance if it is missing. For each file, it deletes the old item with the same key, then uploads the new text.
+- Run the `curl` again after any change to a file in `chat/knowledge/`, and after `wrangler deploy`, because the files are bundled into the Worker.
+- `chat/scripts/ingest.mjs` does the same job from your computer, but needs `CF_API_TOKEN`.

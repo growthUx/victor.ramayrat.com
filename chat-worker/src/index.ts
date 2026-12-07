@@ -13,6 +13,7 @@ export interface Env {
   MODEL_FALLBACK?: string;
   ALLOWED_ORIGINS: string;
   RESEND_API_KEY?: string;
+  INGEST_KEY?: string;
   BOOKING_FROM?: string;
   BOOKING_TO?: string;
 }
@@ -255,6 +256,50 @@ export async function handleChat(request: Request, env: Env): Promise<Response> 
   });
 }
 
+function sameKey(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+/**
+ * Admin route: POST /api/admin/ingest with the header x-ingest-key.
+ * It loads the knowledge files into the AI Search instance through the Worker binding,
+ * so no Cloudflare API token is needed. The route is off when INGEST_KEY is not set.
+ */
+export async function handleAdmin(
+  request: Request,
+  env: Env,
+  loadKnowledge: () => Promise<Record<string, string>> = async () => (await import("./knowledge.ts")).KNOWLEDGE,
+): Promise<Response> {
+  const url = new URL(request.url);
+  if (url.pathname !== "/api/admin/ingest" || !env.INGEST_KEY) return json({ error: "not_found" }, 404, null);
+  if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405, null);
+  if (!sameKey(request.headers.get("x-ingest-key") ?? "", env.INGEST_KEY)) return json({ error: "unauthorized" }, 401, null);
+
+  const knowledge = await loadKnowledge();
+  let instance: any;
+  let created = false;
+  try {
+    instance = env.AI_SEARCH.get(env.AI_SEARCH_INSTANCE);
+    await instance.items.list();
+  } catch {
+    instance = await (env.AI_SEARCH as any).create({ id: env.AI_SEARCH_INSTANCE });
+    created = true;
+  }
+  const uploaded: { key: string; id: string }[] = [];
+  for (const [key, text] of Object.entries(knowledge)) {
+    // Remove an older item with the same key, so the index holds one copy.
+    const { result } = await instance.items.list({ search: key, per_page: 50 });
+    for (const item of result ?? []) if (item.key === key) await instance.items.delete(item.id);
+    const item = await instance.items.upload(key, text);
+    uploaded.push({ key, id: item.id });
+  }
+  return json({ ok: true, created, uploaded }, 200, null);
+}
+
 export default {
-  fetch: (request: Request, env: Env) => handleChat(request, env),
+  fetch: (request: Request, env: Env) =>
+    new URL(request.url).pathname.startsWith("/api/admin/") ? handleAdmin(request, env) : handleChat(request, env),
 };

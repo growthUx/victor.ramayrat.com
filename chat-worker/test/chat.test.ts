@@ -220,3 +220,58 @@ test("system prompt carries the linked sites answer and the favorite food", asyn
   assert.match(sys, /any Filipino dish his wife cooks/);
   assert.ok(!/meetings\.hubspot\.com/.test(sys));
 });
+
+// ---- admin ingest ----
+import { handleAdmin } from "../src/index.ts";
+
+function adminEnv(over: any = {}) {
+  const log: any = { deleted: [], uploaded: [], created: 0 };
+  const instance = {
+    items: {
+      async list(o?: any) { return { result: o?.search ? [{ id: "old1", key: o.search }, { id: "old2", key: "other.md" }] : [] }; },
+      async delete(id: string) { log.deleted.push(id); },
+      async upload(key: string, text: string) { log.uploaded.push({ key, text }); return { id: "id-" + key, key }; },
+    },
+  };
+  const env: any = {
+    INGEST_KEY: "secret-key", AI_SEARCH_INSTANCE: "victor-ramayrat",
+    AI_SEARCH: { get: () => instance, create: async () => { log.created++; return instance; } },
+    ...over,
+  };
+  return { env, log };
+}
+const adminReq = (key?: string, method = "POST", path = "/api/admin/ingest") =>
+  new Request("https://x.test" + path, { method, headers: key ? { "x-ingest-key": key } : {} });
+const kb = async () => ({ "a.md": "# A", "b.md": "# B" });
+
+test("admin ingest needs the key and is off without INGEST_KEY", async () => {
+  const { env } = adminEnv();
+  assert.equal((await handleAdmin(adminReq(), env, kb)).status, 401);
+  assert.equal((await handleAdmin(adminReq("wrong"), env, kb)).status, 401);
+  assert.equal((await handleAdmin(adminReq("secret-key", "GET"), env, kb)).status, 405);
+  const { env: off } = adminEnv({ INGEST_KEY: undefined });
+  assert.equal((await handleAdmin(adminReq("secret-key"), off, kb)).status, 404);
+});
+
+test("admin ingest replaces items with the same key and uploads each file", async () => {
+  const { env, log } = adminEnv();
+  const res = await handleAdmin(adminReq("secret-key"), env, kb);
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.deepEqual(body.uploaded.map((u: any) => u.key), ["a.md", "b.md"]);
+  assert.deepEqual(log.uploaded.map((u: any) => u.key), ["a.md", "b.md"]);
+  assert.equal(log.created, 0);
+  assert.equal(log.deleted.filter((d: string) => d === "old2").length, 0); // other keys stay
+  assert.equal(log.deleted.length, 2); // one old copy of each key
+});
+
+test("admin ingest creates the instance when it is missing", async () => {
+  const { env, log } = adminEnv();
+  let first = true;
+  env.AI_SEARCH.get = () => ({ items: { list: async () => { if (first) { first = false; throw new Error("not found"); } return { result: [] }; }, delete: async () => {}, upload: async (k: string) => ({ id: "x", key: k }) } });
+  const created: any = { items: { list: async () => ({ result: [] }), delete: async () => {}, upload: async (k: string) => ({ id: "x", key: k }) } };
+  env.AI_SEARCH.create = async () => { log.created++; return created; };
+  const res = await handleAdmin(adminReq("secret-key"), env, kb);
+  assert.equal((await res.json()).created, true);
+  assert.equal(log.created, 1);
+});
