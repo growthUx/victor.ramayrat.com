@@ -68,6 +68,15 @@ test("streams AG-UI events in order with sources", async () => {
   assert.match(calls.ai[0].input.messages[0].content, /Victor is a Marketing Engineer/);
 });
 
+test("system prompt carries availability and rates", async () => {
+  const { env, calls } = makeEnv();
+  await (await handleChat(req({ messages: [{ role: "user", content: "What are Victor's rates?" }] }), env)).text();
+  const sys = calls.ai[0].input.messages[0].content;
+  assert.match(sys, /\$90 to \$140 per hour/);
+  assert.match(sys, /Nonprofit rates are discounted/);
+  assert.match(sys, /excellent fit/);
+});
+
 test("falls back to the second model", async () => {
   const { env, calls } = makeEnv({ MODEL_PRIMARY: "bad" });
   const ev = await events(await handleChat(req({ messages: [{ role: "user", content: "hi" }] }), env));

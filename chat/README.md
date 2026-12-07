@@ -57,7 +57,7 @@ Use the Cloudflare account victor@marketgrowth.io (account ID `7ba24483701aad556
    node chat/scripts/ingest.mjs victor-ramayrat
    npx wrangler ai-search stats victor-ramayrat
    ```
-   Wait until the stats show that all 10 files are indexed.
+   Wait until the stats show that all 11 files are indexed.
 3. **Deploy the Worker.**
    ```sh
    cd chat-worker && npm install && npx wrangler deploy

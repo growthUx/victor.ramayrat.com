@@ -12,8 +12,8 @@ type Row = { id: string; role: "user" | "assistant"; content: string; sources?: 
 
 const SUGGESTIONS = [
   "What does Victor do?",
-  "How was Ask A/GEO built?",
-  "What does Victor offer nonprofits?",
+  "Is Victor available for hire?",
+  "What are Victor's rates?",
   "Which sites does Victor run?",
 ];
 
