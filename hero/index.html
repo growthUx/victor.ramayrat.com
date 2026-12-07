@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Engineer the remarkable. | Victor Ramayrat</title>
+<meta name="description" content="Victor Ramayrat. Engineer the remarkable.">
+<style>
+@font-face{font-family:"Newsreader";font-weight:300;font-style:italic;font-display:swap;src:url(newsreader-latin-300-italic.woff2) format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-weight:400;font-style:normal;font-display:swap;src:url(jetbrains-mono-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Newsreader";font-weight:700;font-style:normal;font-display:swap;src:url(newsreader-latin-700-normal.woff2) format("woff2")}
+:root{--ink:#050505;--paper:#f4f4f2}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--ink)}
+body{font-family:"Newsreader","Times New Roman",Times,serif;color:var(--paper);-webkit-font-smoothing:antialiased}
+.hero{position:relative;min-height:100vh;min-height:100svh;display:grid;overflow:hidden;isolation:isolate;background:var(--ink)}
+.hero__img{position:absolute;inset:0;z-index:-3;width:100%;height:100%;object-fit:cover;object-position:50% 18%;filter:contrast(1.25) brightness(.9)}
+.meta{margin-top:1.4rem;font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:clamp(.72rem,.9vw,.85rem);letter-spacing:.02em;line-height:1.6;color:rgba(244,244,242,.82)}
+.meta .dot{margin:0 .6em;opacity:.55}
+.lnk{position:relative;display:inline-block;padding-bottom:1px;border-bottom:1px dotted currentColor;color:inherit;text-decoration:none}
+.lnk__t{display:inline-block;transition:opacity .28s ease,filter .28s ease}
+.lnk__a{position:absolute;inset:0 0 1px;display:grid;place-items:center;opacity:0;filter:blur(6px);transform:scale(.7);transition:opacity .28s ease,filter .28s ease,transform .28s ease;pointer-events:none}
+.lnk__a svg{width:1.15em;height:1.15em}
+.lnk:hover .lnk__t,.lnk:focus-visible .lnk__t{opacity:0;filter:blur(6px)}
+.lnk:hover .lnk__a,.lnk:focus-visible .lnk__a{opacity:1;filter:blur(0);transform:scale(1)}
+.lnk__tip{position:absolute;left:50%;bottom:calc(100% + 10px);transform:translate(-50%,4px);padding:.4em .7em;border-radius:3px;background:var(--paper);color:var(--ink);font-size:.64rem;line-height:1.2;letter-spacing:.02em;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s ease .08s,transform .2s ease .08s}
+.lnk__tip::after{content:"";position:absolute;left:50%;top:100%;width:6px;height:6px;background:var(--paper);transform:translate(-50%,-3px) rotate(45deg)}
+@media (hover:hover){.lnk:hover .lnk__tip{opacity:1;transform:translate(-50%,0)}}
+.lnk:focus-visible .lnk__tip{opacity:1;transform:translate(-50%,0)}
+.lnk:focus-visible{outline:2px solid var(--paper);outline-offset:4px}
+@media (prefers-reduced-motion:reduce){.lnk__t,.lnk__a,.lnk__tip{transition:none}}
+@media (min-width:901px){
+  .hero__img{left:auto;right:0;width:64%;object-position:50% 8%;
+    -webkit-mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.25) 18%,rgba(0,0,0,.7) 34%,#000 52%);mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.25) 18%,rgba(0,0,0,.7) 34%,#000 52%)}
+}
+/* darkening layers: edge vignette + text-side shade */
+.hero::before{content:"";position:absolute;inset:0;z-index:-2;background:
+  radial-gradient(120% 90% at 62% 38%,rgba(5,5,5,0) 30%,rgba(5,5,5,.78) 80%,var(--ink) 100%),
+  linear-gradient(180deg,rgba(5,5,5,.55) 0%,rgba(5,5,5,0) 22%,rgba(5,5,5,.2) 55%,rgba(5,5,5,.9) 100%)}
+/* film grain */
+.hero::after{content:"";position:absolute;inset:-50%;z-index:-1;pointer-events:none;opacity:.22;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.2 -.1'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.hero__copy{align-self:center;justify-self:start;width:fit-content;padding:0 clamp(24px,8vw,140px)}
+h1{font-size:clamp(2.2rem,5vw,4.75rem);line-height:1;letter-spacing:-.02em;font-weight:300;text-wrap:balance}
+h1 b,h1 i{display:block}
+h1 b{font-weight:700}
+h1 i{font-style:italic;font-weight:300}
+@media (max-width:900px){
+  .hero__img{object-position:42% 0;}
+  .hero__copy{align-self:end;padding:0 24px max(8vh,40px);width:auto}
+  h1 b,h1 i{display:inline}
+  }
+@media (min-width:901px){
+  .hero__copy{align-self:end;padding-bottom:max(9vh,56px)}
+  h1{font-size:clamp(2rem,3.3vw,3.4rem)}
+}
+</style>
+</head>
+<body>
+<main class="hero">
+  <img class="hero__img" src="victor-hero-dark.png" alt="Stipple portrait of Victor Ramayrat, smiling, in a blazer and open collar shirt" fetchpriority="high">
+  <div class="hero__copy">
+    <h1><b>Engineer</b> <i>the remarkable.</i></h1>
+    <p class="meta">Marketing Engineer<span class="dot" aria-hidden="true">·</span><a class="lnk" href="/victor-ramayrat-cv.pdf" target="_blank" rel="noopener noreferrer" aria-label="Download CV (opens in a new tab)"><span class="lnk__t">CV</span><span class="lnk__tip" aria-hidden="true">Download CV</span><span class="lnk__a" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a><span class="dot" aria-hidden="true">·</span><a class="lnk" href="https://linkedin.com/in/victorramayrat" target="_blank" rel="noopener noreferrer" aria-label="Connect on LinkedIn (opens in a new tab)"><span class="lnk__t">LinkedIn</span><span class="lnk__tip" aria-hidden="true">Connect on LinkedIn</span><span class="lnk__a" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a></p>
+  </div>
+</main>
+</body>
+</html>
