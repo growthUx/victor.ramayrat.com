@@ -75,8 +75,7 @@ test("system prompt carries availability and rates", async () => {
   assert.match(sys, /\$90 to \$140 per hour/);
   assert.match(sys, /Nonprofit rates are discounted/);
   assert.match(sys, /excellent fit/);
-  assert.match(sys, /vertical SaaS space, using his own app framework, OpenAct/);
-  assert.match(sys, /A\/GEO Research and AgentledGTM\.com as a web publisher/);
+  assert.match(sys, /vertical SaaS space with his own app framework, \[OpenAct\]/);
 });
 
 test("falls back to the second model", async () => {
@@ -197,7 +196,8 @@ test("booking email cannot gain extra headers", () => {
   assert.ok(!/^Bcc:/mi.test(head));
 });
 
-test("system prompt carries the sites answer and the favorite food", async () => {
+
+test("system prompt carries the linked sites answer and the favorite food", async () => {
   const { env, calls } = makeEnv();
   await (await handleChat(req({ messages: [{ role: "user", content: "Which sites does Victor run?" }] }), env)).text();
   const sys = calls.ai[0].input.messages[0].content;
