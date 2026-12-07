@@ -21,10 +21,16 @@ function search(q: string) {
     .map((x) => ({ text: x.c.text, item: { key: x.c.key }, score: x.score }));
 }
 
+const realFetch = globalThis.fetch;
+globalThis.fetch = (async (u: any, init: any) => {
+  if (String(u).startsWith("https://api.resend.com")) { console.log("MOCK EMAIL", init.body); return new Response("{}", { status: 200 }); }
+  return realFetch(u, init);
+}) as any;
+
 const env: any = {
   CHAT_ENABLED: "true", AI_SEARCH_INSTANCE: "mock", AI_GATEWAY_ID: "mock", MODEL_PRIMARY: "mock",
   ALLOWED_ORIGINS: "http://localhost:*,http://127.0.0.1:*",
-  EMAIL: { send: async (m: any) => { console.log("MOCK EMAIL\n" + m.raw.split("\r\n\r\n")[0]); } },
+  RESEND_API_KEY: "mock",
   BOOKING_FROM: "chat@example.test", BOOKING_TO: "victor@example.test",
   AI_SEARCH: { get: () => ({ search: async (req: any) => ({ chunks: search(req.messages.at(-1).content) }) }) },
   AI: {
@@ -53,7 +59,7 @@ http.createServer(async (req, res) => {
   if (url.pathname.startsWith("/api/chat")) {
     const body = req.method === "POST" ? await new Promise<Buffer>((r) => { const b: Buffer[] = []; req.on("data", (d) => b.push(d)); req.on("end", () => r(Buffer.concat(b))); }) : undefined;
     const headers = new Headers(); for (const [k, v] of Object.entries(req.headers)) if (typeof v === "string") headers.set(k, v);
-    const r = await handleChat(new Request(url, { method: req.method, headers, body }), env, { makeMessage: async (_f: string, _t: string, raw: string) => ({ raw }) });
+    const r = await handleChat(new Request(url, { method: req.method, headers, body }), env);
     res.writeHead(r.status, Object.fromEntries(r.headers));
     if (r.body) { const rd = r.body.getReader(); for (;;) { const { done, value } = await rd.read(); if (done) break; res.write(value); } }
     return res.end();

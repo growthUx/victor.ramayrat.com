@@ -1,6 +1,6 @@
 import { SYSTEM_PROMPT, buildContext } from "./prompt.ts";
 import { SOURCES } from "./sources.ts";
-import { bookingStep, buildRawEmail, REPLIES, type BookingData } from "./booking.ts";
+import { bookingStep, buildBookingEmail, REPLIES, type BookingData } from "./booking.ts";
 
 export interface Env {
   AI: { run(model: string, input: unknown, options?: unknown): Promise<any> };
@@ -12,27 +12,23 @@ export interface Env {
   MODEL_PRIMARY: string;
   MODEL_FALLBACK?: string;
   ALLOWED_ORIGINS: string;
-  EMAIL?: { send(message: unknown): Promise<void> };
+  RESEND_API_KEY?: string;
   BOOKING_FROM?: string;
   BOOKING_TO?: string;
 }
 
-export type Deps = { makeMessage: (from: string, to: string, raw: string) => Promise<unknown> };
-
-const defaultDeps: Deps = {
-  async makeMessage(from, to, raw) {
-    const spec = "cloudflare:email"; // only exists inside the Workers runtime
-    const { EmailMessage } = await import(spec);
-    return new EmailMessage(from, to, raw);
-  },
-};
-
-async function sendBooking(env: Env, data: BookingData, deps: Deps): Promise<boolean> {
-  const from = env.BOOKING_FROM, to = env.BOOKING_TO;
-  if (!env.EMAIL || !from || !to) return false;
+/** Send the booking request with the Resend API. */
+async function sendBooking(env: Env, data: BookingData): Promise<boolean> {
+  const from = env.BOOKING_FROM, to = env.BOOKING_TO, key = env.RESEND_API_KEY;
+  if (!from || !to || !key) return false;
   try {
-    await env.EMAIL.send(await deps.makeMessage(from, to, buildRawEmail({ from, to, data })));
-    return true;
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
+      body: JSON.stringify(buildBookingEmail({ from, to, data })),
+    });
+    if (!res.ok) console.error("resend failed", res.status, (await res.text()).slice(0, 300));
+    return res.ok;
   } catch (e) {
     console.error("booking email failed", e);
     return false;
@@ -151,7 +147,7 @@ async function generate(env: Env, messages: unknown[]): Promise<AsyncGenerator<s
   throw lastErr ?? new Error("no model available");
 }
 
-export async function handleChat(request: Request, env: Env, deps: Deps = defaultDeps): Promise<Response> {
+export async function handleChat(request: Request, env: Env): Promise<Response> {
   const origin = request.headers.get("origin");
   const url = new URL(request.url);
 
@@ -197,7 +193,7 @@ export async function handleChat(request: Request, env: Env, deps: Deps = defaul
         let text: string;
         if (booking.action === "reply") text = booking.text;
         else {
-          const ok = await sendBooking(env, booking.data, deps);
+          const ok = await sendBooking(env, booking.data);
           text = ok ? REPLIES.done(booking.data.name.split(/\s+/)[0], booking.data.email) : REPLIES.failed;
         }
         await send({ type: "TEXT_MESSAGE_START", messageId, role: "assistant" });

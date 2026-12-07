@@ -98,7 +98,7 @@ The chat says that the sites are the source of truth for prices.
 When a visitor asks to book a meeting (or taps "Book a meeting"), the Worker runs a fixed flow. It does not use the model. It asks for a name, an email address, and the purpose. It then emails Victor.
 
 - Code: `chat-worker/src/booking.ts`. The state comes from the message history, so the Worker keeps no data.
-- Email: the `send_email` binding `EMAIL` sends from `BOOKING_FROM` to `BOOKING_TO` (see `wrangler.jsonc`). The visitor's address is in the `Reply-To` header.
+- Email: the Worker calls the Resend API (`https://api.resend.com/emails`). The sender is `BOOKING_FROM` and the recipient is `BOOKING_TO` (see `wrangler.jsonc`). The visitor's address is in `reply_to`.
+- Setup: create a Resend API key. Store it with `npx wrangler secret put RESEND_API_KEY`. For a custom sender, verify the domain in Resend and set `BOOKING_FROM` to an address on it. Until then, `onboarding@resend.dev` works only for mail to the email address of your Resend account.
 - If the email cannot be sent, the chat tells the visitor to write to victor@ramayrat.com.
-- Setup: the sender domain needs Email Routing (or Email Sending) enabled in Cloudflare. `BOOKING_TO` must be a verified destination address.
 - No request is stored. The email is the only record.

@@ -70,40 +70,26 @@ export function bookingStep(messages: Msg[]): BookingStep {
 }
 
 const clean = (s: string) => s.replace(/[\r\n\t]+/g, " ").trim();
-const b64 = (s: string) => {
-  const bytes = new TextEncoder().encode(s);
-  let bin = "";
-  for (const b of bytes) bin += String.fromCharCode(b);
-  return btoa(bin).replace(/(.{76})/g, "$1\r\n");
-};
 
-/** Build the raw MIME message. Header values lose line breaks so a visitor cannot add headers. */
-export function buildRawEmail(opts: { from: string; to: string; data: BookingData; page?: string }): string {
+/** Build the Resend API payload. The visitor's address goes in reply_to, so Victor can reply to it. */
+export function buildBookingEmail(opts: { from: string; to: string; data: BookingData }) {
   const { from, to, data } = opts;
   const name = clean(data.name);
   const email = clean(data.email);
-  const subjectName = name.replace(/[^\x20-\x7e]/g, "").slice(0, 60) || "a visitor";
-  const body = [
-    "A visitor asked for a meeting through the chat on victor.ramayrat.com.",
-    "",
-    `Name: ${name}`,
-    `Email: ${email}`,
-    "Purpose:",
-    data.purpose.trim(),
-    "",
-    "Reply to this email to answer the visitor.",
-  ].join("\r\n");
-  return [
-    `From: Victor site chat <${from}>`,
-    `To: ${to}`,
-    `Reply-To: ${email}`,
-    `Subject: Meeting request from ${subjectName}`,
-    `Date: ${new Date().toUTCString()}`,
-    `Message-ID: <${crypto.randomUUID()}@${from.split("@")[1]}>`,
-    "MIME-Version: 1.0",
-    "Content-Type: text/plain; charset=UTF-8",
-    "Content-Transfer-Encoding: base64",
-    "",
-    b64(body),
-  ].join("\r\n");
+  return {
+    from: `Victor site chat <${from}>`,
+    to: [to],
+    reply_to: email,
+    subject: `Meeting request from ${name.slice(0, 60) || "a visitor"}`,
+    text: [
+      "A visitor asked for a meeting through the chat on victor.ramayrat.com.",
+      "",
+      `Name: ${name}`,
+      `Email: ${email}`,
+      "Purpose:",
+      data.purpose.trim(),
+      "",
+      "Reply to this email to answer the visitor.",
+    ].join("\n"),
+  };
 }

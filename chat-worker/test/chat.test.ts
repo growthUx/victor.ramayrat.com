@@ -122,7 +122,7 @@ test("cleanMessages drops tool and system messages and keeps a user turn last", 
 });
 
 // ---- booking flow ----
-import { bookingStep, buildRawEmail, REPLIES, isTrigger } from "../src/booking.ts";
+import { bookingStep, buildBookingEmail, REPLIES, isTrigger } from "../src/booking.ts";
 
 const u = (content: string) => ({ role: "user" as const, content });
 const a = (content: string) => ({ role: "assistant" as const, content });
@@ -163,39 +163,51 @@ test("booking flow can be canceled and ends after the submit", () => {
   assert.deepEqual(bookingStep([u("Book a meeting"), a("x"), u("cancel"), a("x"), u("Hello")]), { action: "none" });
 });
 
-test("handleChat sends the booking email and confirms", async () => {
-  const sent: any[] = [];
-  const { env } = makeEnv({
-    EMAIL: { send: async (m: any) => { sent.push(m); } },
-    BOOKING_FROM: "chat@marketgrowth.io",
-    BOOKING_TO: "victor@marketgrowth.io",
-  });
-  const deps = { makeMessage: async (from: string, to: string, raw: string) => ({ from, to, raw }) };
-  const messages = [u("Book a meeting"), a("x"), u("Ada Lovelace"), a("x"), u("ada@example.com"), a("x"), u("Talk about AI search work")];
-  const ev = await events(await handleChat(req({ messages }), env, deps));
-  assert.equal(sent.length, 1);
-  assert.equal(sent[0].to, "victor@marketgrowth.io");
-  assert.match(sent[0].raw, /Reply-To: ada@example\.com/);
-  assert.match(sent[0].raw, /Subject: Meeting request from Ada Lovelace/);
-  const text = ev.filter((e) => e.type === "TEXT_MESSAGE_CONTENT").map((e) => e.delta).join("");
-  assert.equal(text, REPLIES.done("Ada", "ada@example.com"));
-  assert.equal(ev.at(-1).type, "RUN_FINISHED");
+const flow = [u("Book a meeting"), a("x"), u("Ada Lovelace"), a("x"), u("ada@example.com"), a("x"), u("Talk about AI search work")];
+
+async function withFetch(fn: (calls: any[]) => Promise<void>, reply: () => Response) {
+  const real = globalThis.fetch;
+  const calls: any[] = [];
+  globalThis.fetch = (async (url: any, init: any) => { calls.push({ url: String(url), init }); return reply(); }) as any;
+  try { await fn(calls); } finally { globalThis.fetch = real; }
+}
+
+test("handleChat sends the booking email with Resend and confirms", async () => {
+  const { env } = makeEnv({ RESEND_API_KEY: "re_test", BOOKING_FROM: "chat@example.com", BOOKING_TO: "victor@marketgrowth.io" });
+  await withFetch(async (calls) => {
+    const ev = await events(await handleChat(req({ messages: flow }), env));
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0].url, "https://api.resend.com/emails");
+    assert.equal(calls[0].init.headers.authorization, "Bearer re_test");
+    const sent = JSON.parse(calls[0].init.body);
+    assert.deepEqual(sent.to, ["victor@marketgrowth.io"]);
+    assert.equal(sent.reply_to, "ada@example.com");
+    assert.equal(sent.subject, "Meeting request from Ada Lovelace");
+    assert.match(sent.text, /Talk about AI search work/);
+    const text = ev.filter((e) => e.type === "TEXT_MESSAGE_CONTENT").map((e) => e.delta).join("");
+    assert.equal(text, REPLIES.done("Ada", "ada@example.com"));
+    assert.equal(ev.at(-1).type, "RUN_FINISHED");
+  }, () => new Response("{}", { status: 200 }));
 });
 
-test("handleChat tells the visitor when the email cannot be sent", async () => {
-  const { env } = makeEnv({ EMAIL: { send: async () => { throw new Error("no"); } }, BOOKING_FROM: "a@b.co", BOOKING_TO: "c@d.co" });
-  const deps = { makeMessage: async () => ({}) };
-  const messages = [u("Book a meeting"), a("x"), u("Ada"), a("x"), u("ada@example.com"), a("x"), u("Talk about AI search work")];
-  const ev = await events(await handleChat(req({ messages }), env, deps));
-  assert.equal(ev.filter((e) => e.type === "TEXT_MESSAGE_CONTENT").map((e) => e.delta).join(""), REPLIES.failed);
+test("handleChat tells the visitor when Resend fails or the key is missing", async () => {
+  const { env } = makeEnv({ RESEND_API_KEY: "re_test", BOOKING_FROM: "chat@example.com", BOOKING_TO: "victor@marketgrowth.io" });
+  await withFetch(async () => {
+    const ev = await events(await handleChat(req({ messages: flow }), env));
+    assert.equal(ev.filter((e) => e.type === "TEXT_MESSAGE_CONTENT").map((e) => e.delta).join(""), REPLIES.failed);
+  }, () => new Response("bad", { status: 403 }));
+  const { env: noKey } = makeEnv({ BOOKING_FROM: "chat@example.com", BOOKING_TO: "victor@marketgrowth.io" });
+  await withFetch(async (calls) => {
+    const ev = await events(await handleChat(req({ messages: flow }), noKey));
+    assert.equal(calls.length, 0);
+    assert.equal(ev.filter((e) => e.type === "TEXT_MESSAGE_CONTENT").map((e) => e.delta).join(""), REPLIES.failed);
+  }, () => new Response("{}", { status: 200 }));
 });
 
-test("booking email cannot gain extra headers", () => {
-  const raw = buildRawEmail({ from: "chat@marketgrowth.io", to: "victor@marketgrowth.io", data: { name: "Eve\r\nBcc: x@y.z", email: "eve@example.com", purpose: "hello there" } });
-  const head = raw.split("\r\n\r\n")[0];
-  assert.ok(!/^Bcc:/mi.test(head));
+test("booking email keeps the name on one line", () => {
+  const m = buildBookingEmail({ from: "chat@example.com", to: "victor@marketgrowth.io", data: { name: "Eve\r\nBcc: x@y.z", email: "eve@example.com", purpose: "hello there" } });
+  assert.ok(!/[\r\n]/.test(m.subject));
 });
-
 
 test("system prompt carries the linked sites answer and the favorite food", async () => {
   const { env, calls } = makeEnv();
