@@ -1,0 +1,91 @@
+# Chat on victor.ramayrat.com
+
+This branch adds a "Chat" link after LinkedIn. A click opens a side drawer. The drawer answers questions about Victor from his CV and his sites.
+
+Nothing here is live until you do the steps in "Set up Cloudflare" and merge the branch.
+
+## How it works
+
+1. The browser loads `assets/chat/chat.js` only after the first hover, focus, or click on "Chat".
+2. The drawer uses the AG-UI client (`@ag-ui/client`). It sends a POST request to `/api/chat` and reads a stream of AG-UI events.
+3. The `victor-chat` Worker (`chat-worker/`) does this for each message:
+   - It checks the origin, the rate limit, and the message size.
+   - It searches the AI Search instance `victor-ramayrat` for the best chunks.
+   - It sends the chunks and the chat history to Workers AI through AI Gateway. If the first model fails, it uses the fallback model.
+   - It streams AG-UI events: `RUN_STARTED`, `STEP_*`, `CUSTOM` (sources), `TEXT_MESSAGE_*`, `RUN_FINISHED` or `RUN_ERROR`.
+4. The system prompt tells the model to answer only from the retrieved text and to say "I do not have that information" when the text has no answer.
+
+## Folders
+
+| Folder | Content |
+| --- | --- |
+| `chat/knowledge/` | The text that the chat knows: the CV, the llms.txt profile, and one file for each of the 8 sites |
+| `chat/scripts/ingest.mjs` | Uploads the knowledge files to AI Search |
+| `chat-worker/` | The Worker, its tests, and a local mock server |
+| `chat-ui/` | The React, Tailwind, and shadcn-style source of the drawer |
+| `assets/chat/` | The built drawer (`chat.js`, `chat.css`). Cloudflare Pages serves it as is. No build step is needed. |
+
+## Test it on your computer (no Cloudflare account needed)
+
+```sh
+node chat-worker/dev/mock-server.ts 8765
+```
+
+Open http://localhost:8765. The mock server runs the real Worker code with a fake model. Its answers are placeholders. The search is a simple keyword match over `chat/knowledge/`.
+
+Run the Worker tests:
+
+```sh
+cd chat-worker && npm test
+```
+
+Rebuild the drawer after you change `chat-ui/src`:
+
+```sh
+cd chat-ui && npm install && npm run build
+```
+
+## Set up Cloudflare
+
+Use the Cloudflare account that owns victor.ramayrat.com. Four accounts are connected to this session, so choose one on purpose.
+
+1. **AI Gateway.** In the dashboard, create a gateway named `victor-chat`. Set a rate limit and a spend limit on it.
+2. **AI Search instance.** Create an instance named `victor-ramayrat` in the `default` namespace:
+   ```sh
+   export CF_ACCOUNT_ID=...   # your account ID
+   export CF_API_TOKEN=...    # needs AI Search: Edit and AI Search: Run
+   node chat/scripts/ingest.mjs victor-ramayrat
+   npx wrangler ai-search stats victor-ramayrat
+   ```
+   Wait until the stats show that all 10 files are indexed.
+3. **Deploy the Worker.**
+   ```sh
+   cd chat-worker && npm install && npx wrangler deploy
+   ```
+4. **Route it to the site.** Add this route in `chat-worker/wrangler.jsonc`, then deploy again:
+   ```jsonc
+   "routes": [{ "pattern": "victor.ramayrat.com/api/chat*", "zone_name": "ramayrat.com" }]
+   ```
+   For a branch preview on `*.pages.dev`, there is no route. Instead, set the `chat-endpoint` meta tag in `index.html` to the `workers.dev` URL of the Worker, for example `https://victor-chat.<your-subdomain>.workers.dev/api/chat`. The Worker already allows `*.pages.dev` origins.
+5. **Test.** Open the branch preview, click "Chat", and ask the 4 starter questions.
+
+## Settings (in `chat-worker/wrangler.jsonc`)
+
+| Name | Use |
+| --- | --- |
+| `CHAT_ENABLED` | Set to `"false"` to turn the chat off at once |
+| `MODEL_PRIMARY`, `MODEL_FALLBACK` | Workers AI model IDs. Check the current IDs in the Cloudflare model catalog before you deploy. A model on a third-party provider (for example Claude Haiku) also works through AI Gateway unified billing. |
+| `ALLOWED_ORIGINS` | Origins that can call the Worker. `*` matches any characters. |
+| `ratelimits` | 12 requests each minute for each IP address |
+
+## Keep the knowledge current
+
+The knowledge files are a snapshot from December 7, 2026. Prices, offers, and article lists change. Edit the files, run `ingest.mjs` again, and the chat uses the new text. The ingest script replaces the files that have the same name.
+
+The chat says that the sites are the source of truth for prices.
+
+## Known limits
+
+- No Turnstile check yet. The chat uses an origin check, a per-IP rate limit, the AI Gateway limits, and a 500-character message limit.
+- The CV lists Tradeshift as 2015 to 2016, and growthux.com lists it as 2017 to 2019. Fix one of them so that the chat gives one answer.
+- The drawer script is about 175 KB when compressed. It loads only after the first interaction with the Chat link.
