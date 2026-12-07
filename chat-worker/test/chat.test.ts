@@ -196,3 +196,15 @@ test("booking email cannot gain extra headers", () => {
   const head = raw.split("\r\n\r\n")[0];
   assert.ok(!/^Bcc:/mi.test(head));
 });
+
+test("system prompt carries the sites answer and the favorite food", async () => {
+  const { env, calls } = makeEnv();
+  await (await handleChat(req({ messages: [{ role: "user", content: "Which sites does Victor run?" }] }), env)).text();
+  const sys = calls.ai[0].input.messages[0].content;
+  assert.match(sys, /\[OpenAct\]\(https:\/\/openact\.ing\)/);
+  assert.match(sys, /\[A\/GEO Research\]\(https:\/\/ageoresearch\.com\)/);
+  assert.match(sys, /\[AgentLedGTM\]\(https:\/\/agentledgtm\.com\)/);
+  assert.match(sys, /Do not list any other website/);
+  assert.match(sys, /any Filipino dish his wife cooks/);
+  assert.ok(!/meetings\.hubspot\.com/.test(sys));
+});
