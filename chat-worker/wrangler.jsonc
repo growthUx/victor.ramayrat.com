@@ -41,12 +41,15 @@
     "MODEL_FALLBACK": "@cf/zai-org/glm-5.3-flash",
     // Comma separated. A "*" inside an entry matches any characters.
     "ALLOWED_ORIGINS": "https://victor.ramayrat.com,https://*.pages.dev,http://localhost:*,http://127.0.0.1:*"
-  }
+  },
 
-  // To serve the Worker on the site domain, add routes (the zone must be on Cloudflare).
-  // The second route is what puts the MCP endpoint at https://victor.ramayrat.com/mcp.
-  // "routes": [
-  //   { "pattern": "victor.ramayrat.com/api/chat*", "zone_name": "ramayrat.com" },
-  //   { "pattern": "victor.ramayrat.com/mcp", "zone_name": "ramayrat.com" }
-  // ]
+  // The Worker answers on the site domain. The zone ramayrat.com must be on this
+  // Cloudflare account. The second route is what puts the MCP endpoint at
+  // https://victor.ramayrat.com/mcp, which is the URL llms.txt and the page give
+  // to agents. If a deploy reports that the zone cannot be found, comment this
+  // block out, deploy again, and the workers.dev URLs keep working.
+  "routes": [
+    { "pattern": "victor.ramayrat.com/api/chat*", "zone_name": "ramayrat.com" },
+    { "pattern": "victor.ramayrat.com/mcp", "zone_name": "ramayrat.com" }
+  ]
 }
