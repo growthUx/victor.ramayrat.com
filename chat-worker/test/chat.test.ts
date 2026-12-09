@@ -319,3 +319,124 @@ test("general questions show the fixed links, specific ones show the sources use
   assert.deepEqual(await links("What does Victor do?"), DEFAULT_SOURCES);
   assert.deepEqual((await links("Where does Victor work?")).map((s: any) => s.title), ["Victor's CV"]);
 });
+
+// --- Agent endpoints: GET /api/chat/ask and POST /mcp -----------------------
+
+import { handleAsk, handleMcp, cleanQuestion, TOOL, PROTOCOL_VERSIONS } from "../src/agent.ts";
+
+const askReq = (q?: string, method = "GET") =>
+  new Request(
+    `https://victor-chat.example.workers.dev/api/chat/ask${q === undefined ? "" : `?q=${encodeURIComponent(q)}`}`,
+    { method },
+  );
+
+const mcpReq = (body: unknown, method = "POST") =>
+  new Request("https://victor-chat.example.workers.dev/mcp", {
+    method,
+    headers: { "content-type": "application/json" },
+    body: method === "POST" ? JSON.stringify(body) : undefined,
+  });
+
+test("ask answers with JSON, sources, and contact, with no Origin header", async () => {
+  const { env } = makeEnv();
+  const res = await handleAsk(askReq("Is Victor available for hire?"), env);
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get("access-control-allow-origin"), "*");
+  const body: any = await res.json();
+  assert.equal(body.question, "Is Victor available for hire?");
+  assert.equal(body.answer, "Victor works at Pegasus.");
+  assert.deepEqual(body.sources, [
+    { title: "Victor's CV", url: "https://victor.ramayrat.com/victor-ramayrat-cv.pdf" },
+  ]);
+  assert.equal(body.contact.linkedin, "https://linkedin.com/in/victorramayrat");
+});
+
+test("ask rejects a missing question, a short one, and the wrong method", async () => {
+  const { env } = makeEnv();
+  assert.equal((await handleAsk(askReq(), env)).status, 400);
+  assert.equal((await handleAsk(askReq("hi"), env)).status, 400);
+  const bad = await handleAsk(askReq("Is Victor for hire?", "POST"), env);
+  assert.equal(bad.status, 405);
+  assert.equal(bad.headers.get("allow"), "GET, OPTIONS");
+});
+
+test("ask uses its own rate limiter and can be turned off on its own", async () => {
+  const limited = makeEnv({ AGENT_LIMITER: { limit: async () => ({ success: false }) } }).env;
+  assert.equal((await handleAsk(askReq("Is Victor for hire?"), limited)).status, 429);
+  const off = makeEnv({ AGENT_API_ENABLED: "false" }).env;
+  assert.equal((await handleAsk(askReq("Is Victor for hire?"), off)).status, 503);
+  // The drawer keeps running when only the agent endpoints are off.
+  assert.equal(off.CHAT_ENABLED, undefined);
+});
+
+test("ask keys its limiter apart from the drawer's", async () => {
+  const keys: string[] = [];
+  const env = makeEnv({
+    AGENT_LIMITER: { limit: async (o: any) => { keys.push(o.key); return { success: true }; } },
+  }).env;
+  await handleAsk(askReq("Is Victor for hire?"), env);
+  assert.ok(keys[0].startsWith("agent:"), keys[0]);
+});
+
+test("mcp initialize names the server and echoes a supported protocol version", async () => {
+  const { env } = makeEnv();
+  const res = await handleMcp(mcpReq({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-03-26" } }), env);
+  const body: any = await res.json();
+  assert.equal(body.result.protocolVersion, "2025-03-26");
+  assert.equal(body.result.serverInfo.name, "victor-ramayrat");
+  assert.ok(body.result.capabilities.tools);
+  // An unknown version falls back to the newest one this server answers.
+  const res2 = await handleMcp(mcpReq({ jsonrpc: "2.0", id: 2, method: "initialize", params: { protocolVersion: "1999-01-01" } }), env);
+  assert.equal((await res2.json() as any).result.protocolVersion, PROTOCOL_VERSIONS[0]);
+});
+
+test("mcp lists one read-only tool", async () => {
+  const { env } = makeEnv();
+  const body: any = await (await handleMcp(mcpReq({ jsonrpc: "2.0", id: 3, method: "tools/list" }), env)).json();
+  assert.equal(body.result.tools.length, 1);
+  assert.equal(body.result.tools[0].name, "ask_victor");
+  assert.equal(body.result.tools[0].annotations.readOnlyHint, true);
+  assert.deepEqual(body.result.tools[0].inputSchema.required, ["question"]);
+});
+
+test("mcp tools/call answers with text and structured content", async () => {
+  const { env } = makeEnv();
+  const body: any = await (await handleMcp(
+    mcpReq({ jsonrpc: "2.0", id: 4, method: "tools/call", params: { name: TOOL.name, arguments: { question: "What are Victor's rates?" } } }),
+    env,
+  )).json();
+  assert.equal(body.result.isError, false);
+  assert.match(body.result.content[0].text, /Victor works at Pegasus\./);
+  assert.match(body.result.content[0].text, /Sources:\n- Victor's CV: https:/);
+  assert.equal(body.result.structuredContent.answer, "Victor works at Pegasus.");
+});
+
+test("mcp rejects an unknown tool, a bad question, an unknown method, and GET", async () => {
+  const { env } = makeEnv();
+  const unknownTool: any = await (await handleMcp(
+    mcpReq({ jsonrpc: "2.0", id: 5, method: "tools/call", params: { name: "do_something", arguments: {} } }), env)).json();
+  assert.equal(unknownTool.error.code, -32602);
+  const badArgs: any = await (await handleMcp(
+    mcpReq({ jsonrpc: "2.0", id: 6, method: "tools/call", params: { name: TOOL.name, arguments: { question: "" } } }), env)).json();
+  assert.equal(badArgs.error.code, -32602);
+  const unknownMethod: any = await (await handleMcp(mcpReq({ jsonrpc: "2.0", id: 7, method: "resources/list" }), env)).json();
+  assert.equal(unknownMethod.error.code, -32601);
+  const get = await handleMcp(mcpReq(null, "GET"), env);
+  assert.equal(get.status, 405);
+  assert.equal(get.headers.get("allow"), "POST, OPTIONS");
+});
+
+test("mcp answers a notification with 202 and no body, and refuses a batch", async () => {
+  const { env } = makeEnv();
+  const note = await handleMcp(mcpReq({ jsonrpc: "2.0", method: "notifications/initialized" }), env);
+  assert.equal(note.status, 202);
+  const batch: any = await (await handleMcp(mcpReq([{ jsonrpc: "2.0", id: 8, method: "ping" }]), env)).json();
+  assert.equal(batch.error.code, -32600);
+});
+
+test("cleanQuestion trims, collapses whitespace, and holds the limits", () => {
+  assert.equal(cleanQuestion("  Is   Victor\nfor hire? "), "Is Victor for hire?");
+  assert.equal(cleanQuestion("ok"), null);
+  assert.equal(cleanQuestion(42), null);
+  assert.equal(cleanQuestion("x".repeat(400))?.length, 300);
+});

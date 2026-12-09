@@ -1,22 +1,13 @@
 import { SYSTEM_PROMPT, buildContext } from "./prompt.ts";
-import { SOURCES, DEFAULT_SOURCES, isOverviewQuestion } from "./sources.ts";
+import { DEFAULT_SOURCES, isOverviewQuestion } from "./sources.ts";
 import { bookingStep, buildBookingEmail, REPLIES, type BookingData } from "./booking.ts";
+import { generate, retrieve, sourceLinks } from "./rag.ts";
+import { handleAsk, handleMcp } from "./agent.ts";
+import type { Env } from "./env.ts";
 
-export interface Env {
-  AI: { run(model: string, input: unknown, options?: unknown): Promise<any> };
-  AI_SEARCH: { get(id: string): { search(req: unknown): Promise<any> } };
-  RATE_LIMITER?: { limit(o: { key: string }): Promise<{ success: boolean }> };
-  CHAT_ENABLED?: string;
-  AI_SEARCH_INSTANCE: string;
-  AI_GATEWAY_ID: string;
-  MODEL_PRIMARY: string;
-  MODEL_FALLBACK?: string;
-  ALLOWED_ORIGINS: string;
-  RESEND_API_KEY?: string;
-  INGEST_KEY?: string;
-  BOOKING_FROM?: string;
-  BOOKING_TO?: string;
-}
+export type { Env } from "./env.ts";
+export { textDeltas } from "./rag.ts";
+
 
 /** Send the booking request with the Resend API. */
 async function sendBooking(env: Env, data: BookingData): Promise<boolean> {
@@ -93,60 +84,7 @@ export function cleanMessages(input: any): Msg[] | null {
 }
 
 /** Read Workers AI streaming output (server-sent events) and yield text deltas. */
-export async function* textDeltas(stream: ReadableStream<Uint8Array>): AsyncGenerator<string> {
-  const reader = stream.getReader();
-  const dec = new TextDecoder();
-  let buf = "";
-  const parse = (line: string): string => {
-    if (!line.startsWith("data:")) return "";
-    const data = line.slice(5).trim();
-    if (!data || data === "[DONE]") return "";
-    try {
-      const j = JSON.parse(data);
-      if (typeof j.response === "string") return j.response;
-      const c = j.choices?.[0];
-      if (typeof c?.delta?.content === "string") return c.delta.content;
-      if (typeof c?.text === "string") return c.text;
-    } catch { /* ignore partial lines */ }
-    return "";
-  };
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    buf += dec.decode(value, { stream: true });
-    let nl: number;
-    while ((nl = buf.indexOf("\n")) >= 0) {
-      const t = parse(buf.slice(0, nl).trim());
-      buf = buf.slice(nl + 1);
-      if (t) yield t;
-    }
-  }
-  const t = parse(buf.trim());
-  if (t) yield t;
-}
 
-async function generate(env: Env, messages: unknown[]): Promise<AsyncGenerator<string>> {
-  const models = [env.MODEL_PRIMARY, env.MODEL_FALLBACK].filter(Boolean) as string[];
-  let lastErr: unknown;
-  for (const model of models) {
-    try {
-      const res = await env.AI.run(
-        model,
-        { messages, stream: true, max_tokens: 700, temperature: 0.2 },
-        { gateway: { id: env.AI_GATEWAY_ID } },
-      );
-      const stream: ReadableStream<Uint8Array> | null = res instanceof ReadableStream ? res : res?.body ?? null;
-      if (!stream) throw new Error("model returned no stream");
-      const gen = textDeltas(stream);
-      const first = await gen.next(); // fail over before the first token
-      if (first.done) throw new Error("model returned no text");
-      return (async function* () { yield first.value; yield* gen; })();
-    } catch (e) {
-      lastErr = e;
-    }
-  }
-  throw lastErr ?? new Error("no model available");
-}
 
 export async function handleChat(request: Request, env: Env): Promise<Response> {
   const origin = request.headers.get("origin");
@@ -208,26 +146,12 @@ export async function handleChat(request: Request, env: Env): Promise<Response> 
 
       // Retrieval: use the last few turns so follow-up questions keep their topic.
       const recent = messages.slice(-3).map((m) => ({ role: m.role, content: m.content }));
-      let chunks: { source: string; url: string; title: string; text: string }[] = [];
-      try {
-        const result = await env.AI_SEARCH.get(env.AI_SEARCH_INSTANCE).search({
-          messages: recent,
-          ai_search_options: { retrieval: { max_num_results: 6, match_threshold: 0.3 } },
-        });
-        chunks = (result?.chunks ?? []).map((c: any) => {
-          const key = String(c?.item?.key ?? "").split("/").pop() ?? "";
-          const s = SOURCES[key];
-          return { source: s?.title ?? key, title: s?.title ?? key, url: s?.url ?? "", text: String(c?.text ?? "") };
-        }).filter((c: any) => c.text);
-      } catch (e) {
-        console.error("ai-search failed", e);
-      }
-      const seen = new Map<string, { title: string; url: string }>();
-      for (const c of chunks) if (c.url && !seen.has(c.url)) seen.set(c.url, { title: c.title, url: c.url });
+      const chunks = await retrieve(env, recent);
+      const used = sourceLinks(chunks);
       await send({ type: "STEP_FINISHED", stepName: "Searching sources" });
       // General questions get a fixed set of links. Other questions get the sources that were used.
       const lastUser = messages[messages.length - 1].content;
-      await send({ type: "CUSTOM", name: "sources", value: isOverviewQuestion(lastUser) ? DEFAULT_SOURCES : [...seen.values()] });
+      await send({ type: "CUSTOM", name: "sources", value: isOverviewQuestion(lastUser) ? DEFAULT_SOURCES : used });
 
       const prompt = [
         { role: "system", content: `${SYSTEM_PROMPT}\n\n${buildContext(chunks)}` },
@@ -302,6 +226,11 @@ export async function handleAdmin(
 }
 
 export default {
-  fetch: (request: Request, env: Env) =>
-    new URL(request.url).pathname.startsWith("/api/admin/") ? handleAdmin(request, env) : handleChat(request, env),
+  fetch: (request: Request, env: Env): Promise<Response> => {
+    const path = new URL(request.url).pathname;
+    if (path.startsWith("/api/admin/")) return handleAdmin(request, env);
+    if (path === "/mcp" || path === "/api/chat/mcp") return handleMcp(request, env);
+    if (path === "/api/chat/ask") return handleAsk(request, env);
+    return handleChat(request, env);
+  },
 };

@@ -119,3 +119,34 @@ curl -X POST https://victor-chat.marketgrowth.workers.dev/api/admin/ingest -H "x
 - It creates the `victor-ramayrat` instance if it is missing. For each file, it deletes the old item with the same key, then uploads the new text.
 - Run the `curl` again after any change to a file in `chat/knowledge/`, and after `wrangler deploy`, because the files are bundled into the Worker.
 - `chat/scripts/ingest.mjs` does the same job from your computer, but needs `CF_API_TOKEN`.
+
+## Agent endpoints
+
+The drawer is for people. These two endpoints are for agents. They answer from the same AI Search instance, so every surface gives the same facts.
+
+| Endpoint | Use |
+| --- | --- |
+| `GET /api/chat/ask?q=...` | One question, one JSON answer with `answer`, `sources`, and `contact` |
+| `POST /mcp` (also `/api/chat/mcp`) | MCP over streamable HTTP, stateless. One tool: `ask_victor` |
+
+- Code: `chat-worker/src/agent.ts`. Retrieval and the model call live in `chat-worker/src/rag.ts` and are shared with the drawer.
+- Neither endpoint needs an `Origin` header, because an agent that calls from a server sends none. The origin check still guards `POST /api/chat`, which is what the drawer uses.
+- Both use `AGENT_LIMITER`: 6 requests each minute for each IP address, keyed `agent:<ip>`, separate from the drawer's `RATE_LIMITER`.
+- Set `AGENT_API_ENABLED` to `"false"` to turn both off and leave the drawer running.
+- Neither one books a meeting and neither sends email. They only read. The JSON reply and the MCP instructions tell the agent how a person can reach Victor.
+- The MCP endpoint answers one JSON-RPC call for each request and keeps no session. It opens no event stream, so `GET /mcp` returns 405. If a client ever needs a long-lived stream or server-to-client requests, the next step is the Cloudflare `agents` SDK with a Durable Object.
+
+Test both on your computer:
+
+```sh
+node chat-worker/dev/mock-server.ts 8765
+curl "http://localhost:8765/api/chat/ask?q=Is%20Victor%20available%20for%20hire"
+curl -X POST http://localhost:8765/mcp -H "content-type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+curl -X POST http://localhost:8765/mcp -H "content-type: application/json" \
+  -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"ask_victor","arguments":{"question":"Is Victor available for hire?"}}}'
+```
+
+On the deployed Worker they are at `https://victor-chat.marketgrowth.workers.dev/api/chat/ask` and `https://victor-chat.marketgrowth.workers.dev/mcp`. `llms.txt` points agents at those two URLs.
+
+To move them onto the site domain, so the MCP endpoint becomes `https://victor.ramayrat.com/mcp`, uncomment the `routes` block in `chat-worker/wrangler.jsonc`, deploy again, then change the two URLs in the "For agents" section of `llms.txt` and run the ingest again.

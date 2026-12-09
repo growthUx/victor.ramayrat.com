@@ -6,6 +6,7 @@ import { readFileSync, readdirSync, existsSync, statSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { handleChat } from "../src/index.ts";
+import { handleAsk, handleMcp } from "../src/agent.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const kdir = join(root, "chat", "knowledge");
@@ -56,10 +57,17 @@ const port = Number(process.argv[2] ?? 8765);
 
 http.createServer(async (req, res) => {
   const url = new URL(req.url!, `http://localhost:${port}`);
-  if (url.pathname.startsWith("/api/chat")) {
+  if (url.pathname.startsWith("/api/chat") || url.pathname === "/mcp") {
     const body = req.method === "POST" ? await new Promise<Buffer>((r) => { const b: Buffer[] = []; req.on("data", (d) => b.push(d)); req.on("end", () => r(Buffer.concat(b))); }) : undefined;
     const headers = new Headers(); for (const [k, v] of Object.entries(req.headers)) if (typeof v === "string") headers.set(k, v);
-    const r = await handleChat(new Request(url, { method: req.method, headers, body }), env);
+    const request = new Request(url, { method: req.method, headers, body });
+    const handler =
+      url.pathname === "/mcp" || url.pathname === "/api/chat/mcp"
+        ? handleMcp
+        : url.pathname === "/api/chat/ask"
+          ? handleAsk
+          : handleChat;
+    const r = await handler(request, env);
     res.writeHead(r.status, Object.fromEntries(r.headers));
     if (r.body) { const rd = r.body.getReader(); for (;;) { const { done, value } = await rd.read(); if (done) break; res.write(value); } }
     return res.end();

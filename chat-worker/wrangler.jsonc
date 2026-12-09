@@ -20,7 +20,10 @@
 
   // Per-IP limit, in addition to the AI Gateway rate limit.
   "ratelimits": [
-    { "name": "RATE_LIMITER", "namespace_id": "4101", "simple": { "limit": 12, "period": 60 } }
+    { "name": "RATE_LIMITER", "namespace_id": "4101", "simple": { "limit": 12, "period": 60 } },
+    // The agent endpoints (/api/chat/ask and /mcp) need no Origin header, so they
+    // get a tighter limit of their own and never spend the drawer's budget.
+    { "name": "AGENT_LIMITER", "namespace_id": "4102", "simple": { "limit": 6, "period": 60 } }
   ],
 
   "vars": {
@@ -30,6 +33,8 @@
     "BOOKING_FROM": "onboarding@resend.dev",
     "BOOKING_TO": "victor@marketgrowth.io",
     "CHAT_ENABLED": "true",
+    // Set to "false" to turn off /api/chat/ask and /mcp and leave the drawer running.
+    "AGENT_API_ENABLED": "true",
     "AI_SEARCH_INSTANCE": "victor-ramayrat",
     "AI_GATEWAY_ID": "victor-chat",
     "MODEL_PRIMARY": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
@@ -38,6 +43,10 @@
     "ALLOWED_ORIGINS": "https://victor.ramayrat.com,https://*.pages.dev,http://localhost:*,http://127.0.0.1:*"
   }
 
-  // To serve the Worker on the site domain, add a route (the zone must be on Cloudflare):
-  // "routes": [{ "pattern": "victor.ramayrat.com/api/chat*", "zone_name": "ramayrat.com" }]
+  // To serve the Worker on the site domain, add routes (the zone must be on Cloudflare).
+  // The second route is what puts the MCP endpoint at https://victor.ramayrat.com/mcp.
+  // "routes": [
+  //   { "pattern": "victor.ramayrat.com/api/chat*", "zone_name": "ramayrat.com" },
+  //   { "pattern": "victor.ramayrat.com/mcp", "zone_name": "ramayrat.com" }
+  // ]
 }
