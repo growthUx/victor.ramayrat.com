@@ -116,7 +116,7 @@ cd chat-worker
 KEY=$(openssl rand -hex 24)
 printf '%s' "$KEY" | npx wrangler secret put INGEST_KEY
 npx wrangler deploy
-curl -X POST https://victor.ramayrat.com/api/admin/ingest -H "x-ingest-key: $KEY"
+curl -X POST https://victor-chat.marketgrowth.workers.dev/api/admin/ingest -H "x-ingest-key: $KEY"
 unset KEY
 ```
 
@@ -125,7 +125,7 @@ unset KEY
 - Run the `curl` again after any change to a file in `chat/knowledge/`, and after `wrangler deploy`, because the files are bundled into the Worker.
 - Use `printf '%s'` and not `echo` to pipe the key in. `echo` adds a newline, the secret then holds that newline, the header does not, and the route answers 401.
 - The block above rotates the key on every run. That is the point: each ingest makes its own key, and the Worker only ever compares the header against the current secret. Anything that held the old key stops working, which is fine because nothing should hold it.
-- This endpoint also answers on `https://victor-chat.marketgrowth.workers.dev`, which is where it lived before the routes were added.
+- The admin route stays on `workers.dev` on purpose. The site domain is served by Pages, and only `/mcp` and `/api/chat*` are forwarded to the Worker (see below). An admin route does not belong on the public domain anyway.
 - `chat/scripts/ingest.mjs` does the same job from your computer, but needs `CF_API_TOKEN`.
 
 ## Agent endpoints
@@ -157,6 +157,19 @@ curl -X POST http://localhost:8765/mcp -H "content-type: application/json" \
 
 The `routes` block in `chat-worker/wrangler.jsonc` serves them on the site domain, so they are at `https://victor.ramayrat.com/api/chat/ask` and `https://victor.ramayrat.com/mcp`. That is what `llms.txt` and the corner link in `index.html` give to agents. They also answer on `https://victor-chat.marketgrowth.workers.dev` for as long as the workers.dev subdomain is on.
 
-Deploy the Worker before you push the site, so the route is answering before `llms.txt` and the page start naming it. If `wrangler deploy` reports that the zone `ramayrat.com` cannot be found on this account, comment the `routes` block out and deploy again. Then put the workers.dev URLs back in `llms.txt` and in the corner link, and run the ingest again.
+### Why a Pages Function carries the pretty URLs
+
+`wrangler deploy` registers the routes and reports them, but they do not run. `victor.ramayrat.com` is a Pages custom domain, and Pages answers a request on that hostname before a Worker route on the zone does. Both `/mcp` and `/api/chat/ask` returned the site's HTML after a successful deploy, which is how this was found.
+
+So two Pages Functions forward those paths to the Worker:
+
+| File | Catches |
+| --- | --- |
+| `functions/mcp.js` | `/mcp` |
+| `functions/api/chat/[[path]].js` | `/api/chat`, `/api/chat/ask`, `/api/chat/mcp` |
+
+They are plain JavaScript, they need no build step, and Pages picks up the `functions/` folder at the project root on the next deploy. The routes in `wrangler.jsonc` stay, because they are what answer on any hostname in the zone that Pages does not serve.
+
+Two ways to drop the extra hop later, neither needed today: add a service binding from the Pages project to the `victor-chat` Worker and call it directly, which is a dashboard change; or move the site off Pages onto a Worker with static assets, which puts the site and these endpoints in one Worker and removes this whole class of problem.
 
 The `chat-endpoint` meta tag in `index.html` still points at the workers.dev URL. That is on purpose: the same value works on the live site and on `*.pages.dev` previews. With the route in place you can set it to `/api/chat`, which drops the cross-origin call for the drawer.
