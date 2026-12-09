@@ -4,8 +4,8 @@ source: https://victor.ramayrat.com/
 ---
 # Work with Victor: availability and rates
 
-## Is Victor available for hire?
-Yes. Victor is available for consulting engagements. He is also open to full-time roles that are an excellent fit.
+## Is Victor for hire?
+Yes. You can hire Victor for consulting engagements directly, or through [Pegasus Strategy](https://pegasusstrategy.co). He also considers direct hire roles when he applied to the opportunity himself. For cold outreach from a recruiter, the best next step is a 1:1 discussion with the hiring manager or founder.
 
 ## What are Victor's rates?
 His rate depends on the engagement. It is in the range of $90 to $140 per hour. Nonprofit rates are discounted.
