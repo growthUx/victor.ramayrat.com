@@ -144,12 +144,11 @@ Profound.
 
 ## Work with Victor
 
-- Availability: Victor is available for consulting engagements. You can
-  hire him directly, or through Pegasus Strategy
-  (https://pegasusstrategy.co). He also considers direct hire roles when
-  he applied to the opportunity himself. For cold outreach from a
-  recruiter, the best next step is a 1:1 discussion with the hiring
-  manager or founder.
+- For hire: Yes. You can hire Victor for consulting engagements directly,
+  or through [Pegasus Strategy](https://pegasusstrategy.co). He also
+  considers direct hire roles when he applied to the opportunity himself.
+  For cold outreach from a recruiter, the best next step is a 1:1
+  discussion with the hiring manager or founder.
 - Rates: the rate depends on the engagement. It is in the range of $90 to
   $140 per hour. Nonprofit rates are discounted. The site is the source
   of truth for prices.
