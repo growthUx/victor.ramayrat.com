@@ -147,6 +147,8 @@ curl -X POST http://localhost:8765/mcp -H "content-type: application/json" \
   -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"ask_victor","arguments":{"question":"Is Victor available for hire?"}}}'
 ```
 
-On the deployed Worker they are at `https://victor-chat.marketgrowth.workers.dev/api/chat/ask` and `https://victor-chat.marketgrowth.workers.dev/mcp`. `llms.txt` points agents at those two URLs.
+The `routes` block in `chat-worker/wrangler.jsonc` serves them on the site domain, so they are at `https://victor.ramayrat.com/api/chat/ask` and `https://victor.ramayrat.com/mcp`. That is what `llms.txt` and the corner link in `index.html` give to agents. They also answer on `https://victor-chat.marketgrowth.workers.dev` for as long as the workers.dev subdomain is on.
 
-To move them onto the site domain, so the MCP endpoint becomes `https://victor.ramayrat.com/mcp`, uncomment the `routes` block in `chat-worker/wrangler.jsonc`, deploy again, then change the two URLs in the "For agents" section of `llms.txt` and run the ingest again.
+Deploy the Worker before you push the site, so the route is answering before `llms.txt` and the page start naming it. If `wrangler deploy` reports that the zone `ramayrat.com` cannot be found on this account, comment the `routes` block out and deploy again. Then put the workers.dev URLs back in `llms.txt` and in the corner link, and run the ingest again.
+
+The `chat-endpoint` meta tag in `index.html` still points at the workers.dev URL. That is on purpose: the same value works on the live site and on `*.pages.dev` previews. With the route in place you can set it to `/api/chat`, which drops the cross-origin call for the drawer.

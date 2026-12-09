@@ -174,10 +174,10 @@ knowledge base as the chat on the site. No key is needed. Each request is
 rate limited per IP address.
 
 - Ask one question, get JSON:
-  `GET https://victor-chat.marketgrowth.workers.dev/api/chat/ask?q=Is+Victor+available+for+hire`
+  `GET https://victor.ramayrat.com/api/chat/ask?q=Is+Victor+available+for+hire`
   The reply holds `answer`, `sources`, and `contact`.
 - Connect as a tool with MCP (streamable HTTP, no sign-in):
-  `https://victor-chat.marketgrowth.workers.dev/mcp`
+  `https://victor.ramayrat.com/mcp`
   It gives one tool, `ask_victor`, which takes a `question` string.
 
 Both endpoints answer only from Victor's published material. They do not
