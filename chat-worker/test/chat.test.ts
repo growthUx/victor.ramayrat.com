@@ -68,13 +68,22 @@ test("streams AG-UI events in order with sources", async () => {
   assert.match(calls.ai[0].input.messages[0].content, /Victor is a Marketing Engineer/);
 });
 
+test("system prompt carries the fixed for hire answer", async () => {
+  const { env, calls } = makeEnv();
+  await (await handleChat(req({ messages: [{ role: "user", content: "Is Victor for hire?" }] }), env)).text();
+  const sys = calls.ai[0].input.messages[0].content;
+  assert.match(sys, /Yes\. You can hire Victor for consulting engagements directly, or through \[Pegasus Strategy\]\(https:\/\/pegasusstrategy\.co\)\./);
+  assert.match(sys, /He also considers direct hire roles when he applied to the opportunity himself\./);
+  assert.match(sys, /the best next step is a 1:1 discussion with the hiring manager or founder\./);
+  assert.ok(!/excellent fit/.test(sys));
+});
+
 test("system prompt carries availability and rates", async () => {
   const { env, calls } = makeEnv();
   await (await handleChat(req({ messages: [{ role: "user", content: "What are Victor's rates?" }] }), env)).text();
   const sys = calls.ai[0].input.messages[0].content;
   assert.match(sys, /\$90 to \$140 per hour/);
   assert.match(sys, /Nonprofit rates are discounted/);
-  assert.match(sys, /excellent fit/);
   assert.match(sys, /vertical SaaS space with his own app framework, \[OpenAct\]/);
 });
 
