@@ -108,25 +108,24 @@ When a visitor asks to book a meeting (or taps "Book a meeting"), the Worker run
 
 The Worker can load the files in `chat/knowledge/` into AI Search with its own binding. This needs no Cloudflare API token.
 
+Generate the key, set it, use it once, drop it. Nothing is typed and nothing is
+saved, so there is no key to keep anywhere:
+
 ```sh
 cd chat-worker
-npx wrangler secret put INGEST_KEY        # use a long random string, for example from: openssl rand -hex 24
+KEY=$(openssl rand -hex 24)
+printf '%s' "$KEY" | npx wrangler secret put INGEST_KEY
 npx wrangler deploy
-```
-
-Then run the ingest. The key is typed in, not stored, so it stays out of your
-shell history and out of this repo:
-
-```sh
-printf 'ingest key: ' && read -rs INGEST_KEY && echo
-curl -X POST https://victor.ramayrat.com/api/admin/ingest -H "x-ingest-key: $INGEST_KEY"
-unset INGEST_KEY
+curl -X POST https://victor.ramayrat.com/api/admin/ingest -H "x-ingest-key: $KEY"
+unset KEY
 ```
 
 - Route: `POST /api/admin/ingest`. It is off when `INGEST_KEY` is not set. Without the right key it returns 401.
 - It creates the `victor-ramayrat` instance if it is missing. For each file, it deletes the old item with the same key, then uploads the new text.
 - Run the `curl` again after any change to a file in `chat/knowledge/`, and after `wrangler deploy`, because the files are bundled into the Worker.
-- `read -rs` works in both bash and zsh. Before the routes were added this endpoint was only on `https://victor-chat.marketgrowth.workers.dev`, which still answers.
+- Use `printf '%s'` and not `echo` to pipe the key in. `echo` adds a newline, the secret then holds that newline, the header does not, and the route answers 401.
+- The block above rotates the key on every run. That is the point: each ingest makes its own key, and the Worker only ever compares the header against the current secret. Anything that held the old key stops working, which is fine because nothing should hold it.
+- This endpoint also answers on `https://victor-chat.marketgrowth.workers.dev`, which is where it lived before the routes were added.
 - `chat/scripts/ingest.mjs` does the same job from your computer, but needs `CF_API_TOKEN`.
 
 ## Agent endpoints
